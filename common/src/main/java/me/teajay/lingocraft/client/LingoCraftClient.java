@@ -1,0 +1,17 @@
+package me.teajay.lingocraft.client;
+
+import me.teajay.lingocraft.audio.ItemNameSpeaker;
+import net.minecraft.client.Minecraft;
+
+/**
+ * Client tick work, called by the loaders at the end of every client tick.
+ */
+public final class LingoCraftClient {
+    private LingoCraftClient() {
+    }
+
+    public static void tick(Minecraft client) {
+        Onboarding.tick(client);
+        ItemNameSpeaker.tick(client);
+    }
+}

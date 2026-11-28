@@ -4,11 +4,6 @@
   "lingocraft.setup.native": "I speak",
   "lingocraft.setup.target": "I learn",
   "lingocraft.setup.same_language": "Choose two different languages.",
-  "lingocraft.setup.speech_installed": "Speech recognition: installed ✔",
-  "lingocraft.setup.speech_missing": "Speech recognition: not installed (%s)",
-  "lingocraft.setup.speech_downloading": "Speech recognition: downloading… %s%%",
-  "lingocraft.setup.speech_failed": "Download failed: %s",
-  "lingocraft.setup.speech_unavailable": "No speech recognition for this language",
   "lingocraft.setup.download": "Download",
   "lingocraft.setup.mic_test": "Test microphone",
   "lingocraft.setup.mic_listening": "Speak now… (%s seconds)",
@@ -17,5 +12,14 @@
   "lingocraft.setup.mic_level": "Microphone works (level %s%%).",
   "lingocraft.setup.mic_heard": "Level %s%%, heard: \"%s\"",
   "lingocraft.setup.done": "Done",
-  "lingocraft.setup.later": "Later"
+  "lingocraft.setup.later": "Later",
+  "lingocraft.setup.speak": "Read item names aloud",
+  "lingocraft.setup.listen": "Listen",
+  "lingocraft.setup.speech": "Speech recognition",
+  "lingocraft.setup.audio": "Spoken item names",
+  "lingocraft.setup.status_installed": "%s: installed ✔",
+  "lingocraft.setup.status_missing": "%s: not installed (%s)",
+  "lingocraft.setup.status_downloading": "%s: downloading… %s%%",
+  "lingocraft.setup.status_failed": "%s: download failed: %s",
+  "lingocraft.setup.status_unavailable": "%s: not available for this language"
 }

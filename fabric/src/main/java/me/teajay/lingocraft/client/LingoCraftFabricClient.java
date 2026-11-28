@@ -10,6 +10,6 @@ public class LingoCraftFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         LingoCraft.initClient();
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> NativeNameTooltip.append(stack, lines));
-        ClientTickEvents.END_CLIENT_TICK.register(Onboarding::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(LingoCraftClient::tick);
     }
 }

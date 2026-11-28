@@ -111,9 +111,14 @@ class DataStoreTest {
     }
 
     @Test
-    void catalogHasASpeechModelForEverySupportedLanguage() {
+    void catalogHasEveryKindForEverySupportedLanguage() {
         for (String language : me.teajay.lingocraft.core.config.LingoConfig.SUPPORTED_LANGUAGES) {
-            assertThat(LanguageData.find(language, LanguageData.Kind.SPEECH_MODEL)).as(language).isPresent();
+            for (LanguageData.Kind kind : LanguageData.Kind.values()) {
+                assertThat(LanguageData.find(language, kind)).as(language + " " + kind).hasValueSatisfying(data -> {
+                    assertThat(data.sha256()).matches("[0-9a-f]{64}");
+                    assertThat(data.size()).isPositive();
+                });
+            }
         }
     }
 

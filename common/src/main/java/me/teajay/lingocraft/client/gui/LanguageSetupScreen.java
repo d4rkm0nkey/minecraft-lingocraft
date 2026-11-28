@@ -1,6 +1,7 @@
 package me.teajay.lingocraft.client.gui;
 
 import me.teajay.lingocraft.LingoCraft;
+import me.teajay.lingocraft.audio.ItemNameSpeaker;
 import me.teajay.lingocraft.core.config.LingoConfig;
 import me.teajay.lingocraft.core.data.LanguageData;
 import me.teajay.lingocraft.data.LanguageDownloads;
@@ -30,16 +31,19 @@ import java.util.concurrent.CompletableFuture;
 public class LanguageSetupScreen extends Screen {
     private static final int WIDTH = 310;
     private static final int MIC_SECONDS = 3;
+    private static final String SAMPLE_NAME = "block.minecraft.oak_log";
 
     private final @Nullable Screen parent;
     private String nativeLanguage;
     private String targetLanguage;
 
     private HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-    private StringWidget sameLanguageWarning;
+    private boolean speakItemNames;
     private StringWidget speechStatus;
+    private StringWidget audioStatus;
     private StringWidget micStatus;
     private Button downloadButton;
+    private Button listenButton;
     private Button micButton;
     private Button doneButton;
     private @Nullable CompletableFuture<MicrophoneTest.Result> micTest;
@@ -49,6 +53,7 @@ public class LanguageSetupScreen extends Screen {
         super(Component.translatable("lingocraft.setup.title"));
         this.parent = parent;
         LingoConfig config = LingoCraft.config();
+        speakItemNames = config.speakItemNames();
         if (config.isConfigured()) {
             nativeLanguage = config.nativeLanguage;
             targetLanguage = config.targetLanguage;
@@ -65,7 +70,7 @@ public class LanguageSetupScreen extends Screen {
 
         layout = new HeaderAndFooterLayout(this, 33, 36);
         layout.addTitleHeader(title, font);
-        LinearLayout content = layout.addToContents(LinearLayout.vertical().spacing(6));
+        LinearLayout content = layout.addToContents(LinearLayout.vertical().spacing(4));
         content.defaultCellSetting().alignHorizontallyCenter();
         content.addChild(new MultiLineTextWidget(Component.translatable("lingocraft.setup.intro"), font).setMaxWidth(WIDTH).setCentered(true));
 
@@ -80,12 +85,16 @@ public class LanguageSetupScreen extends Screen {
                     targetLanguage = value;
                     updateStatus();
                 }));
-        sameLanguageWarning = content.addChild(new StringWidget(WIDTH, 9, Component.empty(), font));
+        content.addChild(CycleButton.onOffBuilder(speakItemNames)
+                .create(0, 0, WIDTH, 20, Component.translatable("lingocraft.setup.speak"), (button, value) -> speakItemNames = value));
 
         speechStatus = content.addChild(new StringWidget(WIDTH, 9, Component.empty(), font));
-        LinearLayout buttons = content.addChild(LinearLayout.horizontal().spacing(10));
-        downloadButton = buttons.addChild(Button.builder(Component.translatable("lingocraft.setup.download"), button -> download()).width(150).build());
-        micButton = buttons.addChild(Button.builder(Component.translatable("lingocraft.setup.mic_test"), button -> startMicTest()).width(150).build());
+        audioStatus = content.addChild(new StringWidget(WIDTH, 9, Component.empty(), font));
+        LinearLayout buttons = content.addChild(LinearLayout.horizontal().spacing(5));
+        int third = (WIDTH - 10) / 3;
+        downloadButton = buttons.addChild(Button.builder(Component.translatable("lingocraft.setup.download"), button -> download()).width(third).build());
+        listenButton = buttons.addChild(Button.builder(Component.translatable("lingocraft.setup.listen"), button -> listen()).width(third).build());
+        micButton = buttons.addChild(Button.builder(Component.translatable("lingocraft.setup.mic_test"), button -> startMicTest()).width(third).build());
         micStatus = content.addChild(new StringWidget(WIDTH, 9, Component.empty(), font));
 
         LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(10));
@@ -107,9 +116,18 @@ public class LanguageSetupScreen extends Screen {
         return LanguageData.find(targetLanguage, LanguageData.Kind.SPEECH_MODEL);
     }
 
+    private Optional<LanguageData> audioPack() {
+        return LanguageData.find(targetLanguage, LanguageData.Kind.AUDIO_PACK);
+    }
+
     private void download() {
-        speechModel().ifPresent(LanguageDownloads::start);
+        LanguageData.forLanguage(targetLanguage).forEach(LanguageDownloads::start);
         updateStatus();
+    }
+
+    /** Plays a sample name in the learned language. */
+    private void listen() {
+        ItemNameSpeaker.play(targetLanguage, SAMPLE_NAME);
     }
 
     private void startMicTest() {
@@ -120,9 +138,11 @@ public class LanguageSetupScreen extends Screen {
     }
 
     private void done() {
-        LingoCraft.setConfig(new LingoConfig(nativeLanguage, targetLanguage));
+        LingoConfig config = new LingoConfig(nativeLanguage, targetLanguage);
+        config.speakItemNames = speakItemNames;
+        LingoCraft.setConfig(config);
         LingoLanguages.onLanguageReload(minecraft.getResourceManager());
-        speechModel().ifPresent(LanguageDownloads::start);
+        LanguageData.forLanguage(targetLanguage).forEach(LanguageDownloads::start);
         onClose();
     }
 
@@ -154,29 +174,44 @@ public class LanguageSetupScreen extends Screen {
             return;
         }
         boolean same = nativeLanguage.equals(targetLanguage);
-        sameLanguageWarning.setMessage(same ? Component.translatable("lingocraft.setup.same_language").withStyle(ChatFormatting.RED) : Component.empty());
         doneButton.active = !same;
-
-        Optional<LanguageData> model = speechModel();
-        boolean installed = model.map(LanguageDownloads::isInstalled).orElse(false);
-        Optional<LanguageDownloads.Download> download = model.flatMap(LanguageDownloads::download);
-        boolean running = download.map(d -> d.state() == LanguageDownloads.State.RUNNING).orElse(false);
-        Component status;
-        if (model.isEmpty()) {
-            status = Component.translatable("lingocraft.setup.speech_unavailable").withStyle(ChatFormatting.GRAY);
-        } else if (installed) {
-            status = Component.translatable("lingocraft.setup.speech_installed").withStyle(ChatFormatting.GREEN);
-        } else if (running) {
-            status = Component.translatable("lingocraft.setup.speech_downloading", (int) Math.round(download.get().progress() * 100)).withStyle(ChatFormatting.YELLOW);
-        } else if (download.map(d -> d.state() == LanguageDownloads.State.FAILED).orElse(false)) {
-            status = Component.translatable("lingocraft.setup.speech_failed", download.get().error()).withStyle(ChatFormatting.RED);
+        if (same) {
+            speechStatus.setMessage(Component.translatable("lingocraft.setup.same_language").withStyle(ChatFormatting.RED));
+            audioStatus.setMessage(Component.empty());
         } else {
-            status = Component.translatable("lingocraft.setup.speech_missing", megabytes(model.get().size())).withStyle(ChatFormatting.GRAY);
+            speechStatus.setMessage(status("speech", speechModel()));
+            audioStatus.setMessage(status("audio", audioPack()));
         }
-        speechStatus.setMessage(status);
-        downloadButton.active = model.isPresent() && !installed && !running;
+        boolean missing = LanguageData.forLanguage(targetLanguage).stream()
+                .anyMatch(data -> !LanguageDownloads.isInstalled(data) && !running(data));
+        downloadButton.active = !same && missing;
+        listenButton.active = audioPack().map(LanguageDownloads::isInstalled).orElse(false);
         micButton.active = micTest == null;
         micStatus.setMessage(micMessage);
+    }
+
+    private static boolean running(LanguageData data) {
+        return LanguageDownloads.download(data).map(d -> d.state() == LanguageDownloads.State.RUNNING).orElse(false);
+    }
+
+    /** One status line, e.g. "Speech recognition: downloading… 45%". */
+    private static Component status(String what, Optional<LanguageData> data) {
+        Component name = Component.translatable("lingocraft.setup." + what);
+        if (data.isEmpty()) {
+            return Component.translatable("lingocraft.setup.status_unavailable", name).withStyle(ChatFormatting.GRAY);
+        }
+        if (LanguageDownloads.isInstalled(data.get())) {
+            return Component.translatable("lingocraft.setup.status_installed", name).withStyle(ChatFormatting.GREEN);
+        }
+        Optional<LanguageDownloads.Download> download = LanguageDownloads.download(data.get());
+        if (running(data.get())) {
+            return Component.translatable("lingocraft.setup.status_downloading", name, (int) Math.round(download.get().progress() * 100))
+                    .withStyle(ChatFormatting.YELLOW);
+        }
+        if (download.map(d -> d.state() == LanguageDownloads.State.FAILED).orElse(false)) {
+            return Component.translatable("lingocraft.setup.status_failed", name, download.get().error()).withStyle(ChatFormatting.RED);
+        }
+        return Component.translatable("lingocraft.setup.status_missing", name, megabytes(data.get().size())).withStyle(ChatFormatting.GRAY);
     }
 
     private static String megabytes(long bytes) {

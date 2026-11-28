@@ -1,0 +1,54 @@
+package me.teajay.lingocraft.mixin.client;
+
+import com.mojang.blaze3d.audio.SoundBuffer;
+import me.teajay.lingocraft.audio.NameAudio;
+import net.minecraft.client.sounds.FiniteAudioStream;
+import net.minecraft.client.sounds.JOrbisAudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+
+/**
+ * Loads item name sounds straight from the installed audio pack, so a downloaded pack needs no resource reload.
+ * Buffers go into the vanilla cache and are released with it.
+ */
+@Mixin(SoundBufferLibrary.class)
+public abstract class SoundBufferLibraryMixin {
+    @Shadow
+    @Final
+    private Map<Identifier, CompletableFuture<SoundBuffer>> cache;
+
+    @Inject(method = "getCompleteBuffer", at = @At("HEAD"), cancellable = true)
+    private void lingocraft$loadName(Identifier location, CallbackInfoReturnable<CompletableFuture<SoundBuffer>> cir) {
+        if (!NameAudio.isNameSound(location)) {
+            return;
+        }
+        CompletableFuture<SoundBuffer> cached = cache.get(location);
+        if (cached == null || cached.isCompletedExceptionally()) {
+            // a failed read is tried again next time, e.g. after the pack was downloaded
+            cached = CompletableFuture.supplyAsync(() -> {
+                try (InputStream in = NameAudio.open(location); FiniteAudioStream stream = new JOrbisAudioStream(in)) {
+                    ByteBuffer data = stream.readAll();
+                    return new SoundBuffer(data, stream.getFormat());
+                } catch (IOException e) {
+                    throw new CompletionException(e);
+                }
+            }, Util.nonCriticalIoPool());
+            cache.put(location, cached);
+        }
+        cir.setReturnValue(cached);
+    }
+}

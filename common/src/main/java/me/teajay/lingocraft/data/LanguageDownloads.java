@@ -84,6 +84,8 @@ public final class LanguageDownloads {
                 LingoCraft.LOG.info("Downloading {} from {}", data.id(), data.url());
                 store().install(data, downloaded -> bytes = downloaded, () -> cancelRequested);
                 state = State.DONE;
+                // names that had no audio before may have it now
+                me.teajay.lingocraft.audio.ItemNameSpeaker.refresh();
                 LingoCraft.LOG.info("Installed {}", data.id());
             } catch (IOException | RuntimeException e) {
                 if (cancelRequested) {

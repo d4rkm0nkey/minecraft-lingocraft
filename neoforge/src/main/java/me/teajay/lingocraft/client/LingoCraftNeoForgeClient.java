@@ -17,6 +17,6 @@ public class LingoCraftNeoForgeClient {
         LingoCraft.initClient();
         container.registerExtensionPoint(IConfigScreenFactory.class, (modContainer, parent) -> new LanguageSetupScreen(parent));
         NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> NativeNameTooltip.append(event.getItemStack(), event.getToolTip()));
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> Onboarding.tick(Minecraft.getInstance()));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> LingoCraftClient.tick(Minecraft.getInstance()));
     }
 }

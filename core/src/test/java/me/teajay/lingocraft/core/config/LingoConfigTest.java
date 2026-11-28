@@ -46,6 +46,15 @@ class LingoConfigTest {
     }
 
     @Test
+    void speaksItemNamesByDefaultAlsoForOldConfigs() throws IOException {
+        Path file = dir.resolve("lingocraft.json");
+        Files.writeString(file, "{\"nativeLanguage\": \"de_de\", \"targetLanguage\": \"es_es\"}");
+
+        assertThat(LingoConfig.load(file).speakItemNames()).isTrue();
+        assertThat(new LingoConfig("de_de", "es_es").speakItemNames()).isTrue();
+    }
+
+    @Test
     void shortCode() {
         assertThat(LingoConfig.shortCode("de_de")).isEqualTo("de");
         assertThat(LingoConfig.shortCode("en")).isEqualTo("en");

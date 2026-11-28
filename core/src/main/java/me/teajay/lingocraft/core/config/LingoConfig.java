@@ -25,6 +25,8 @@ public final class LingoConfig {
     public String nativeLanguage;
     /** The language the player learns, used for item names, read aloud and voice commands. */
     public String targetLanguage;
+    /** Read the name of the selected item aloud. Null in configs written before the option existed: on. */
+    public Boolean speakItemNames = true;
 
     public LingoConfig() {
     }
@@ -32,6 +34,10 @@ public final class LingoConfig {
     public LingoConfig(String nativeLanguage, String targetLanguage) {
         this.nativeLanguage = nativeLanguage;
         this.targetLanguage = targetLanguage;
+    }
+
+    public boolean speakItemNames() {
+        return speakItemNames == null || speakItemNames;
     }
 
     public boolean isConfigured() {

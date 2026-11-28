@@ -48,9 +48,12 @@ Ziel: Minecraft wird zum Sprachlern-Werkzeug. Items heißen in der Lernsprache, 
 
 ### 4. Itemname vorlesen
 
-- Auslöser: ausgewählter Hotbar-Slot oder Item darin ändert sich.
-- Spam-Schutz im Kern: 350 ms stabile Auswahl, dasselbe Item frühestens nach 5 s, mindestens 1 s zwischen zwei Ausgaben, neue Ausgabe bricht laufende ab.
-- Audio: pro Sprache ein „Language Audio Pack“ mit allen Vanilla-Itemnamen (ca. 1.500 `.ogg`, 20–30 MB), erzeugt mit Piper per Build-Skript, gehostet auf GitHub Releases. Abspielen über die Minecraft-Sound-Engine (Ansatz aus Talking Villagers).
+- Auslöser: ausgewählter Hotbar-Slot oder Item darin ändert sich (`ItemNameSpeaker`, jeden Client-Tick).
+- Spam-Schutz im Kern (`SpeechThrottle`): 350 ms stabile Auswahl, dasselbe Item frühestens nach 5 s, mindestens 1 s zwischen zwei Namen, jede Änderung der Auswahl gibt höchstens einen Namen. Ein neuer Name bricht den laufenden ab.
+- Kategorie „Stimme/Sprache“ (`SoundSource.VOICE`): Der Vanilla-Regler steuert die Lautstärke. Schalter „Itemnamen vorlesen“ im Setup.
+- Audio: pro Sprache ein Audio-Pack mit allen Vanilla-Namen (1.849 `.ogg`, Stille an beiden Enden abgeschnitten), erzeugt von `tools/audio-pack/generate.py` mit Piper. Download wie das Sprachmodell nach `.minecraft/lingocraft/data/lingocraft-audio-<sprache>-1/`.
+- Abspielen: `SoundBufferLibraryMixin` beantwortet `lingocraft:sounds/names/<sprache>/<schlüssel>.ogg` direkt aus dem Pack, ohne Resource-Reload.
+- Veröffentlicht werden die Packs als Release-Assets `audio-packs-1` im GitHub-Repo.
 - Items ohne Audio (andere Mods) bleiben stumm. TTS zur Laufzeit (sherpa-onnx) ist für später.
 
 ### 5. Sprachbefehl „take <item>“
@@ -74,7 +77,7 @@ Siehe [command-book.md](command-book.md).
 | 1 ✔ | Multiloader-Gerüst, Config, Onboarding, Download-Manager | Erststart fragt nach den Sprachen, Config bleibt erhalten (`SetupClientGameTest`) |
 | 2 | `DualLanguage`, Tooltip, Artikeldaten | Inventar zeigt „tronco de roble“, Tooltip „Eichenstamm“ |
 | 3 | Suche (Kreativ, Rezeptbuch) | „eiche“ und „roble“ finden denselben Block |
-| 4 | Audio-Pack-Generator, Player, Debounce | Schnelles Scrollen spricht nur den Endslot |
+| 4 ✔ | Audio-Pack-Generator, Player, Debounce | Schnelles Scrollen spricht nur den Endslot (`SpeechThrottleTest`, `SpeakNamesClientGameTest`) |
 | 5 | Push-to-Talk, Vosk, Grammatik, Matching, Swap, HUD | „toma el tronco de roble“ legt den Stamm in den aktuellen Slot, auch auf einem Vanilla-Server |
 | 6 | Befehlsbuch (Liste, Detail, Anhören, Üben) | Buch öffnet im Inventar wie das Rezeptbuch, Üben gibt Feedback |
 
