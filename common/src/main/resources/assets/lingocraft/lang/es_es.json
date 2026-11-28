@@ -44,5 +44,6 @@
   "lingocraft.book.no_model": "Descarga primero el reconocimiento de voz.",
   "lingocraft.book.hint": "Haz clic en un objeto para cambiar el ejemplo.",
   "lingocraft.book.not_configured": "Elige primero tus idiomas.",
-  "key.lingocraft.command_book": "Libro de comandos"
+  "key.lingocraft.command_book": "Libro de comandos",
+  "lingocraft.voice.unclear": "%s – ¿querías decir %s o %s?"
 }

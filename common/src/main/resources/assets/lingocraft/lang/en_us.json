@@ -44,5 +44,6 @@
   "lingocraft.book.no_model": "Download the speech recognition first.",
   "lingocraft.book.hint": "Click an item for a new example.",
   "lingocraft.book.not_configured": "Choose your languages first.",
-  "key.lingocraft.command_book": "Voice command book"
+  "key.lingocraft.command_book": "Voice command book",
+  "lingocraft.voice.unclear": "%s – did you mean %s or %s?"
 }

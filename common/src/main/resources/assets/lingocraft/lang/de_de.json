@@ -44,5 +44,6 @@
   "lingocraft.book.no_model": "Lade zuerst die Spracherkennung herunter.",
   "lingocraft.book.hint": "Klicke ein Item für ein neues Beispiel.",
   "lingocraft.book.not_configured": "Wähle zuerst deine Sprachen.",
-  "key.lingocraft.command_book": "Befehlsbuch"
+  "key.lingocraft.command_book": "Befehlsbuch",
+  "lingocraft.voice.unclear": "%s – meintest du %s oder %s?"
 }

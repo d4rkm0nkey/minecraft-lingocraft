@@ -42,7 +42,7 @@ public class SpeechClientGameTest implements FabricClientGameTest {
 
             var match = new CommandMatcher(CommandLanguage.of("de").orElseThrow())
                     .match(heard, Map.of("werkbank", "Werkbank", "bruchstein", "Bruchstein", "brot", "Brot"));
-            if (match.isEmpty() || !match.get().item().equals("werkbank")) {
+            if (!(match instanceof CommandMatcher.Result.Match<String> found) || !found.item().equals("werkbank")) {
                 throw new AssertionError("Expected 'nimm die Werkbank', heard '" + heard + "', matched " + match);
             }
         } catch (IOException | UnsupportedAudioFileException e) {

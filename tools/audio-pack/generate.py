@@ -38,6 +38,7 @@ def main():
     parser.add_argument('--english', required=True, help='en_us.json, defines which keys exist')
     parser.add_argument('--voice', required=True, help='Piper voice (.onnx, with .onnx.json next to it)')
     parser.add_argument('--voice-license', required=True, help='license of the voice, e.g. CC0')
+    parser.add_argument('--attribution', default='', help='credit line the voice license requires, stored in pack.json')
     parser.add_argument('--language', required=True, help='Minecraft language code, e.g. de_de')
     parser.add_argument('--version', required=True)
     parser.add_argument('--out', required=True)
@@ -92,6 +93,7 @@ def main():
             'version': args.version,
             'voice': os.path.basename(args.voice).removesuffix('.onnx'),
             'voice_license': args.voice_license,
+            'attribution': args.attribution,
             'names': len(keys),
             'sentences': sentences,
         }, f, indent=2)

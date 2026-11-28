@@ -150,25 +150,33 @@ public final class VoiceCommands {
             return;
         }
         CommandMatcher matcher = new CommandMatcher(commands.get());
-        Map<Candidate, String> inventory = inventoryCandidates(player);
-        Optional<CommandMatcher.Match<Candidate>> match = matcher.match(heard, inventory);
-        if (match.isEmpty() && player.hasInfiniteMaterials()) {
-            match = matcher.match(heard, allItems());
+        CommandMatcher.Result<Candidate> result = matcher.match(heard, inventoryCandidates(player));
+        if (result instanceof CommandMatcher.Result.NotUnderstood<Candidate> && player.hasInfiniteMaterials()) {
+            result = matcher.match(heard, allItems());
         }
-        if (match.isEmpty()) {
-            Optional<CommandMatcher.Match<Candidate>> elsewhere = matcher.match(heard, allItems());
-            Component message = elsewhere
-                    .map(m -> Component.translatable("lingocraft.voice.not_in_inventory", quote(heard), m.name()))
-                    .orElseGet(() -> Component.translatable("lingocraft.voice.not_understood", quote(heard)));
-            feedback(client, message.copy().withStyle(ChatFormatting.RED));
-            return;
+        switch (result) {
+            case CommandMatcher.Result.Match<Candidate> match -> take(client, commands.get(), heard, match);
+            case CommandMatcher.Result.Unclear<Candidate> unclear -> feedback(client,
+                    Component.translatable("lingocraft.voice.unclear", quote(heard), unclear.first(), unclear.second()).withStyle(ChatFormatting.GOLD));
+            case CommandMatcher.Result.NotUnderstood<Candidate> notUnderstood -> {
+                Component message = matcher.match(heard, allItems()) instanceof CommandMatcher.Result.Match<Candidate> elsewhere
+                        ? Component.translatable("lingocraft.voice.not_in_inventory", quote(heard), elsewhere.name())
+                        : Component.translatable("lingocraft.voice.not_understood", quote(heard));
+                feedback(client, message.copy().withStyle(ChatFormatting.RED));
+            }
         }
-        Candidate item = match.get().item();
-        boolean done = TakeCommand.execute(client, item.slot(), item.item());
-        String correct = correctSentence(commands.get(), item);
+    }
+
+    private static void take(Minecraft client, CommandLanguage commands, String heard, CommandMatcher.Result.Match<Candidate> match) {
+        Candidate item = match.item();
+        boolean done = TakeCommand.execute(client, item.slot(), item.item(), match.quantity());
         Component message = Component.literal(quote(heard)).append(done ? " ✔" : " ✘");
-        if (!TextMatches.same(heard, correct)) {
-            message = message.copy().append(Component.literal("  → " + correct).withStyle(ChatFormatting.AQUA));
+        // with an amount the noun is plural, which the book does not teach yet; only correct sentences without one
+        if (match.quantity().isEmpty()) {
+            String correct = correctSentence(commands, item);
+            if (!TextMatches.same(heard, correct)) {
+                message = message.copy().append(Component.literal("  → " + correct).withStyle(ChatFormatting.AQUA));
+            }
         }
         feedback(client, message.copy().withStyle(done ? ChatFormatting.GREEN : ChatFormatting.RED));
     }

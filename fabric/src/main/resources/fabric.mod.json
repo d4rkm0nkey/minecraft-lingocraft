@@ -7,6 +7,10 @@
     "authors": [
         "${mod_author}"
     ],
+    "contributors": [
+        "Vosk speech recognition (Apache 2.0)",
+        "French voice: SIWIS French Speech Synthesis Database, Honnet, Lazaridis, Garner, Yamagishi (CC BY 4.0)"
+    ],
     "contact": {
         "sources": "https://github.com/d4rkm0nkey/minecraft-lingocraft",
         "issues": "https://github.com/d4rkm0nkey/minecraft-lingocraft/issues"
