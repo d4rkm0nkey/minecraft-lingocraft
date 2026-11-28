@@ -37,13 +37,15 @@ Ziel: Minecraft wird zum Sprachlern-Werkzeug. Items heißen in der Lernsprache, 
 - Zwei `ClientLanguage`-Instanzen (eigene Sprache, Lernsprache), bei jedem Resource-Reload neu geladen.
 - `DualLanguage` wird per `Language.inject` gesetzt: Schlüssel mit `item.` und `block.` liefern die Lernsprache, alles andere die eigene Sprache. Der Cache in `TranslatableContents` muss danach invalidiert werden.
 - Tooltip: zusätzliche graue Zeile mit dem Namen in der eigenen Sprache (`ItemTooltipCallback` bzw. `ItemTooltipEvent`). Items mit eigenem Namen (Amboss) bekommen keine Zeile.
-- Wenn ein Artikel bekannt ist, zeigt der Tooltip ihn mit an (z. B. *el tronco de roble*). Siehe [Artikel](command-book.md#artikel-und-genus).
+- Wenn ein Artikel bekannt ist, zeigt der Tooltip ihn mit an (z. B. *el tronco de roble*, *der polierte Diorit*). Siehe [Artikel](command-book.md#artikel-und-genus).
+- Genus-Daten: `assets/lingocraft/genders/<sprache>.json`, erzeugt von `tools/genders/build.py` aus kleinen Kopfwort-Wörterbüchern (Deutsch: Wortendungen, sonst das erste Wort). Abdeckung: alle Namen außer den spanischen Spawn-Eiern („Generar aldeano“, kein Nomen). Stichprobenweise geprüft, nicht vollständig von Muttersprachlern.
+- Artikelregeln im Kern (`Articles`): deutsche Adjektive werden schwach dekliniert („Polierter Diorit“ → „den polierten Diorit“), Elision im Französischen und Italienischen, „el hacha“, „lo scudo“.
 
 ### 3. Suche in beiden Sprachen
 
 - Kreativ-Suche indexiert Tooltip-Zeilen; die zweite Zeile wird voraussichtlich automatisch mit indexiert (im Spike prüfen). Nach Sprachwechsel die Suchbäume neu aufbauen.
 - Rezeptbuch: Mixin auf den Namensfilter, prüft beide Namen.
-- Normalisierung: Groß-/Kleinschreibung und Diakritika ignorieren.
+- Normalisierung: Groß-/Kleinschreibung ignoriert Vanilla. Akzente: `SessionSearchTreesMixin` indexiert jede Zeile zusätzlich ohne Akzente („azucar“ findet „Azúcar“).
 - Nicht im POC: JEI, EMI, REI.
 
 ### 4. Itemname vorlesen
@@ -75,8 +77,8 @@ Siehe [command-book.md](command-book.md).
 |---|---|---|
 | 0 ✔ | **Spike:** Vosk im Minecraft-JVM (Linux, Windows, macOS; Mikrofon-Berechtigung, Latenz, Natives für ARM), Piper-Qualität für die 5 Sprachen, `DualLanguage`-Inject, Kreativ-Suche über Tooltips, Buch-Button im `InventoryScreen` neben dem Rezeptbuch | Kurze Notiz pro Punkt: geht / geht mit Umweg / geht nicht |
 | 1 ✔ | Multiloader-Gerüst, Config, Onboarding, Download-Manager | Erststart fragt nach den Sprachen, Config bleibt erhalten (`SetupClientGameTest`) |
-| 2 | `DualLanguage`, Tooltip, Artikeldaten | Inventar zeigt „tronco de roble“, Tooltip „Eichenstamm“ |
-| 3 | Suche (Kreativ, Rezeptbuch) | „eiche“ und „roble“ finden denselben Block |
+| 2 ✔ | `DualLanguage`, Tooltip, Artikeldaten | Inventar zeigt „tronco de roble“, Tooltip „Eichenstamm“ |
+| 3 ✔ | Suche (Kreativ, Rezeptbuch) | „eiche“ und „roble“ finden denselben Block |
 | 4 ✔ | Audio-Pack-Generator, Player, Debounce | Schnelles Scrollen spricht nur den Endslot (`SpeechThrottleTest`, `SpeakNamesClientGameTest`) |
 | 5 | Push-to-Talk, Vosk, Grammatik, Matching, Swap, HUD | „toma el tronco de roble“ legt den Stamm in den aktuellen Slot, auch auf einem Vanilla-Server |
 | 6 | Befehlsbuch (Liste, Detail, Anhören, Üben) | Buch öffnet im Inventar wie das Rezeptbuch, Üben gibt Feedback |

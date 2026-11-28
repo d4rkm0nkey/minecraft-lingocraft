@@ -1,5 +1,7 @@
 package me.teajay.lingocraft.client;
 
+import me.teajay.lingocraft.core.grammar.Articles;
+import me.teajay.lingocraft.lang.Genders;
 import me.teajay.lingocraft.lang.LingoLanguages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -11,7 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Adds the item name in the native language as second tooltip line.
+ * Puts the article before the item name ("el tronco de roble") and adds the name in the native language as second
+ * tooltip line.
  * <p>
  * The creative search and the recipe book search index all tooltip lines, so this line also makes both
  * searches work with the native name.
@@ -30,11 +33,16 @@ public final class NativeNameTooltip {
             return;
         }
         String key = translatable.getKey();
+        String targetName = itemName.getString();
+        Component first = lines.getFirst();
+        Genders.withArticle(key, targetName, Articles.Case.NOMINATIVE)
+                .filter(withArticle -> first.getString().equals(targetName))
+                .ifPresent(withArticle -> lines.set(0, Component.literal(withArticle).withStyle(first.getStyle())));
         if (!nativeLanguage.has(key)) {
             return;
         }
         String nativeName = nativeLanguage.getOrDefault(key);
-        if (nativeName.equals(itemName.getString())) {
+        if (nativeName.equals(targetName)) {
             return;
         }
         lines.add(1, Component.literal(nativeName).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

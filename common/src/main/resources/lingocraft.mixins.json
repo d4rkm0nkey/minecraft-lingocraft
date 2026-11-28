@@ -6,6 +6,8 @@
   "mixins": [],
   "client": [
     "client.LanguageManagerMixin",
+    "client.SessionSearchTreesMixin",
+
     "client.SoundBufferLibraryMixin"
   ],
   "server": [],

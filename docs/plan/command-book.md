@@ -64,8 +64,8 @@ Pro Sprache eine Datei in `common/src/main/resources/assets/lingocraft/commands/
 
 Die Vanilla-Sprachdateien kennen kein Genus. Für korrekte Sätze in de, fr, es und it braucht das Buch (und das HUD-Feedback) Artikel:
 
-- Datei `assets/lingocraft/genders/<lang>.json`: Item-ID → `m`, `f`, `n` (de) bzw. `m`, `f` (fr/es/it), dazu `plural` wo nötig.
-- Einmalig per Skript vorgeschlagen und von Hand geprüft; fehlende Einträge werden ohne Artikel gezeigt.
+- Datei `assets/lingocraft/genders/<lang>.json`: Übersetzungsschlüssel → `m`, `f`, `n`, `p` (Plural), `mp`/`fp` (Plural mit Genus, es/it). Umgesetzt in Phase 2.
+- Erzeugt von `tools/genders/build.py` aus Kopfwort-Wörterbüchern (`heads-<lang>.json`) plus `overrides-<lang>.json`; fehlende Einträge werden ohne Artikel gezeigt.
 - Artikelregeln (bestimmt, Elision *l'*, *lo/gli* im Italienischen) liegen im Kern und sind getestet.
 - Die Erkennung akzeptiert jeden oder keinen Artikel; gelehrt und vorgesprochen wird immer die korrekte Form.
 - Nebeneffekt fürs Lernen: Der Tooltip kann den Artikel anzeigen (*der Eichenstamm*, *el tronco de roble*).

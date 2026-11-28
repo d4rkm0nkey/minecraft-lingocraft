@@ -39,7 +39,11 @@ public class ItemNamesClientGameTest implements FabricClientGameTest {
 
                 List<Component> lines = new ItemStack(Items.OAK_LOG).getTooltipLines(Item.TooltipContext.EMPTY, null, TooltipFlag.Default.NORMAL);
                 List<String> texts = lines.stream().map(Component::getString).toList();
-                assertEquals(List.of("Tronco de roble", "Eichenstamm"), texts.subList(0, 2), "tooltip with the native name as second line");
+                assertEquals(List.of("el tronco de roble", "Eichenstamm"), texts.subList(0, 2), "tooltip with article and the native name as second line");
+
+                List<String> table = new ItemStack(Items.CRAFTING_TABLE).getTooltipLines(Item.TooltipContext.EMPTY, null, TooltipFlag.Default.NORMAL)
+                        .stream().map(Component::getString).toList();
+                assertEquals("la mesa de trabajo", table.getFirst(), "feminine article");
             });
 
             // survival inventory: hover the oak log and show the tooltip
@@ -75,6 +79,9 @@ public class ItemNamesClientGameTest implements FabricClientGameTest {
             clearSearch(context);
             assertSearchFinds(context, "tronco de rob", Items.OAK_LOG);
             context.takeScreenshot("lingocraft-search-learned");
+            clearSearch(context);
+            // "Azúcar" without the accent; the id is "sugar", so only the accent free index can find it
+            assertSearchFinds(context, "azucar", Items.SUGAR);
         }
     }
 
