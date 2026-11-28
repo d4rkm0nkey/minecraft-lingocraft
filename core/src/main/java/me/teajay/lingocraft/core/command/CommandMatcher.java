@@ -14,13 +14,13 @@ import java.util.OptionalInt;
  * recognised freely and the item is found by comparing letters with the candidate names. The verb is matched
  * loosely as well: the German model often hears "neben" instead of "nimm".
  * <p>
- * Guessing wrong is worse than asking again, so the item must be close ({@link #MAX_ITEM_DISTANCE}) and clearly closer
- * than any other item ({@link #MIN_LEAD}); otherwise the result is {@link Result.Unclear}.
+ * Guessing wrong is worse than asking again, so the item must be similar enough ({@link #MIN_SCORE}) and clearly more
+ * similar than any other item ({@link #MIN_LEAD}); otherwise the result is {@link Result.Unclear}.
  */
 public final class CommandMatcher {
-    /** Above this relative distance the item counts as not understood. */
-    static final double MAX_ITEM_DISTANCE = 0.35;
-    /** The best item must be this much closer than the next different one, unless it matches exactly. */
+    /** Below this similarity the item counts as not understood. */
+    static final double MIN_SCORE = 0.65;
+    /** The best item must score this much higher than the next different one, unless it matches exactly. */
     static final double MIN_LEAD = 0.1;
     /** Above this relative distance the first word is not taken as the verb. */
     static final double MAX_VERB_DISTANCE = 0.6;
@@ -28,9 +28,20 @@ public final class CommandMatcher {
     private static final int MAX_NUMBER_WORDS = 3;
 
     private final CommandLanguage language;
+    private final Similarity similarity;
+    private final double minScore;
+    private final double minLead;
 
     public CommandMatcher(CommandLanguage language) {
+        this(language, new LevenshteinSimilarity(), MIN_SCORE, MIN_LEAD);
+    }
+
+    /** For comparing similarity measures and thresholds, see {@code MatcherBenchmarkTest}. */
+    CommandMatcher(CommandLanguage language, Similarity similarity, double minScore, double minLead) {
         this.language = language;
+        this.similarity = similarity;
+        this.minScore = minScore;
+        this.minLead = minLead;
     }
 
     /**
@@ -38,56 +49,35 @@ public final class CommandMatcher {
      * @param candidates item to item name in the learned language, e.g. the items in the inventory
      */
     public <K> Result<K> match(String heard, Map<K, String> candidates) {
-        List<String> words = new ArrayList<>(Arrays.asList(TextNormalizer.words(heard).split(" ")));
-        words.removeIf(String::isEmpty);
-        splitVerb(words);
-        boolean verbHeard = !words.isEmpty() && isVerb(words.getFirst());
-        // the first word is the verb, even if it was misheard; a lone item name has no verb
-        if (verbHeard || words.size() > 1) {
-            words.removeFirst();
-        }
-        OptionalInt quantity = takeQuantity(words);
-        while (!words.isEmpty() && language.articles().contains(words.getFirst())) {
-            words.removeFirst();
-        }
-        String itemPart = TextNormalizer.letters(String.join("", words));
-        if (itemPart.isEmpty()) {
+        Parsed parsed = parse(heard);
+        String itemPart = parsed.itemPart();
+        boolean verbHeard = parsed.verbHeard();
+        OptionalInt quantity = parsed.quantity();
+        if (TextNormalizer.letters(itemPart).isEmpty()) {
             return new Result.NotUnderstood<>();
         }
 
         Scored<K> best = null;
         Scored<K> second = null;
         for (Map.Entry<K, String> candidate : candidates.entrySet()) {
-            Scored<K> scored = new Scored<>(candidate.getKey(), candidate.getValue(), distance(itemPart, candidate.getValue()));
-            if (best == null || scored.distance < best.distance) {
+            Scored<K> scored = new Scored<>(candidate.getKey(), candidate.getValue(),
+                    similarity.score(itemPart, TextNormalizer.words(candidate.getValue())));
+            if (best == null || scored.score > best.score) {
                 if (best != null && !best.name.equals(scored.name)) {
                     second = best;
                 }
                 best = scored;
-            } else if (!scored.name.equals(best.name) && (second == null || scored.distance < second.distance)) {
+            } else if (!scored.name.equals(best.name) && (second == null || scored.score > second.score)) {
                 second = scored;
             }
         }
-        if (best == null || best.distance > MAX_ITEM_DISTANCE) {
+        if (best == null || best.score < minScore) {
             return new Result.NotUnderstood<>();
         }
-        if (best.distance > 0 && second != null && second.distance - best.distance < MIN_LEAD) {
+        if (best.score < 1 && second != null && best.score - second.score < minLead) {
             return new Result.Unclear<>(best.name, second.name);
         }
-        return new Result.Match<>(best.key, best.name, best.distance, verbHeard, quantity);
-    }
-
-    /**
-     * Relative distance. Short names (up to four letters) must be heard exactly, apart from one extra letter at the
-     * end such as a plural "s": "par" is no "pan", but "torchs" is still "torch"-like and "pans" is "pan".
-     */
-    private static double distance(String heard, String name) {
-        String expected = TextNormalizer.letters(name);
-        int distance = TextNormalizer.distance(heard, expected);
-        if (expected.length() <= 4 && distance > 0 && !(distance == 1 && heard.startsWith(expected))) {
-            return 1;
-        }
-        return (double) distance / Math.max(expected.length(), 1);
+        return new Result.Match<>(best.key, best.name, best.score, verbHeard, quantity);
     }
 
     /** Removes a leading number word ("dos", "una", "sixty four") and returns its value. */
@@ -103,6 +93,26 @@ public final class CommandMatcher {
             return OptionalInt.of(Integer.parseInt(words.removeFirst()));
         }
         return OptionalInt.empty();
+    }
+
+    /** Splits the heard text into verb, amount and the words naming the item. */
+    Parsed parse(String heard) {
+        List<String> words = new ArrayList<>(Arrays.asList(TextNormalizer.words(heard).split(" ")));
+        words.removeIf(String::isEmpty);
+        splitVerb(words);
+        boolean verbHeard = !words.isEmpty() && isVerb(words.getFirst());
+        // the first word is the verb, even if it was misheard; a lone item name has no verb
+        if (verbHeard || words.size() > 1) {
+            words.removeFirst();
+        }
+        OptionalInt quantity = takeQuantity(words);
+        while (!words.isEmpty() && language.articles().contains(words.getFirst())) {
+            words.removeFirst();
+        }
+        return new Parsed(String.join(" ", words), verbHeard, quantity);
+    }
+
+    record Parsed(String itemPart, boolean verbHeard, OptionalInt quantity) {
     }
 
     /** The recognition sometimes glues the verb to the next word ("tomados antorchas"); split it again. */
@@ -127,7 +137,7 @@ public final class CommandMatcher {
                 .anyMatch(verb -> TextNormalizer.relativeDistance(letters, verb) <= MAX_VERB_DISTANCE);
     }
 
-    private record Scored<K>(K key, String name, double distance) {
+    private record Scored<K>(K key, String name, double score) {
     }
 
     /** What the heard text means. */
@@ -141,11 +151,11 @@ public final class CommandMatcher {
         }
 
         /**
-         * @param distance  0 is a perfect match
+         * @param score     similarity, 1 is a perfect match
          * @param verbHeard false if the first word did not sound like the verb, useful as feedback for the player
          * @param quantity  the amount said ("dos", "una"), empty for the whole stack
          */
-        record Match<K>(K item, String name, double distance, boolean verbHeard, OptionalInt quantity) implements Result<K> {
+        record Match<K>(K item, String name, double score, boolean verbHeard, OptionalInt quantity) implements Result<K> {
         }
     }
 }

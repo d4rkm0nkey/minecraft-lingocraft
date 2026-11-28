@@ -27,6 +27,7 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    testLogging.showStandardStreams = project.hasProperty("benchmark")
     finalizedBy(jacocoTestReport)
 }
 

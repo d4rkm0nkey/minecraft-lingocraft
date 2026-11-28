@@ -154,6 +154,7 @@ public final class VoiceCommands {
         if (result instanceof CommandMatcher.Result.NotUnderstood<Candidate> && player.hasInfiniteMaterials()) {
             result = matcher.match(heard, allItems());
         }
+        VoiceLog.write(language, player.hasInfiniteMaterials(), heard, result);
         switch (result) {
             case CommandMatcher.Result.Match<Candidate> match -> take(client, commands.get(), heard, match);
             case CommandMatcher.Result.Unclear<Candidate> unclear -> feedback(client,

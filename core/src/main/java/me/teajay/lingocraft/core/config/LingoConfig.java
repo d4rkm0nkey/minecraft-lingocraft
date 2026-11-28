@@ -27,6 +27,11 @@ public final class LingoConfig {
     public String targetLanguage;
     /** Read the name of the selected item aloud. Null in configs written before the option existed: on. */
     public Boolean speakItemNames = true;
+    /**
+     * Write every voice command (what was heard and what the mod did) to {@code .minecraft/lingocraft/voice-log.tsv},
+     * to tune the matching with real voices. Off by default: it stores what the player said, on their computer only.
+     */
+    public boolean logVoiceCommands;
     /** The command book in the inventory stays open like the recipe book. */
     public boolean commandBookOpen;
 

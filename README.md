@@ -31,10 +31,13 @@ LingoCraft downloads data, never code, into `.minecraft/lingocraft/data/`:
 
 Every download is checked against a SHA-256 checksum. Speech recognition runs offline on your computer; nothing you say leaves it. The microphone is only on while you hold the push-to-talk key or practise in the book.
 
+To help improve the recognition, you can set `"logVoiceCommands": true` in `config/lingocraft.json`. LingoCraft then writes what it heard and which item it chose to `.minecraft/lingocraft/voice-log.tsv` – on your computer only.
+
 ## Development
 
 - Core tests: `./gradlew :core:test`
 - Game tests (start a real client): `./gradlew :fabric:runClientGameTest`. The speech tests need `LINGOCRAFT_SPIKE_DIR`, see `docs/plan/phase-0-spike.md`; without it they are skipped.
+- Matching benchmark: `./gradlew :core:test --tests '*MatcherBenchmarkTest' -Pbenchmark` compares similarity measures on 1,500 recognitions in `core/src/test/resources/recognitions/`.
 - Audio packs: `tools/audio-pack/README.md`. Articles and genders: `tools/genders/build.py`.
 - Plan and decisions: `docs/plan/`.
 
