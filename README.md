@@ -27,7 +27,7 @@ LingoCraft downloads data, never code, into `.minecraft/lingocraft/data/`:
 | What | Size | From |
 |---|---|---|
 | Speech recognition model ([Vosk](https://alphacephei.com/vosk/models), small model of the language) | 40–50 MB | alphacephei.com |
-| Audio pack: all item names and "take" sentences of the language | about 40 MB | [GitHub releases of this repository](https://github.com/d4rkm0nkey/minecraft-lingocraft/releases/tag/audio-packs-1) |
+| Audio pack: all item names and "take" sentences of the language | about 40 MB | [GitHub releases of this repository](https://github.com/d4rkm0nkey/minecraft-lingocraft/releases/tag/audio-packs-2) |
 
 Every download is checked against a SHA-256 checksum. Speech recognition runs offline on your computer; nothing you say leaves it. The microphone is only on while you hold the push-to-talk key or practise in the book.
 

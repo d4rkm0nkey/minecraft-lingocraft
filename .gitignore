@@ -38,3 +38,6 @@ web-editor/build/
 __pycache__/
 /site/
 .venv/
+
+# speech models and test audio for the spike and game tests (large, downloaded)
+/.spike/

@@ -42,12 +42,14 @@ def main():
     parser.add_argument('--language', required=True, help='Minecraft language code, e.g. de_de')
     parser.add_argument('--version', required=True)
     parser.add_argument('--out', required=True)
+    parser.add_argument('--length-scale', type=float, default=1.0,
+                        help='speaking speed, above 1 is slower; learners need slower names than the default')
     parser.add_argument('--limit', type=int, default=0, help='only the first N names, for tests')
     parser.add_argument('--sentences', help='TSV from ./gradlew :core:exportSentences: key, "take" sentence; '
                                               'spoken into take.<key>.ogg')
     args = parser.parse_args()
 
-    from piper import PiperVoice  # imported late so --help works without piper
+    from piper import PiperVoice, SynthesisConfig  # imported late so --help works without piper
 
     with open(args.lang, encoding='utf-8') as f:
         lang = json.load(f)
@@ -79,7 +81,7 @@ def main():
                 continue
             wav = os.path.join(tmp, 'name.wav')
             with wave.open(wav, 'wb') as w:
-                voice.synthesize_wav(text, w)
+                voice.synthesize_wav(text, w, syn_config=SynthesisConfig(length_scale=args.length_scale))
             subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', wav, '-af', TRIM,
                             '-ac', '1', '-c:a', 'libvorbis', '-q:a', '3', target + '.part.ogg'], check=True)
             os.replace(target + '.part.ogg', target)
@@ -93,6 +95,7 @@ def main():
             'version': args.version,
             'voice': os.path.basename(args.voice).removesuffix('.onnx'),
             'voice_license': args.voice_license,
+            'length_scale': args.length_scale,
             'attribution': args.attribution,
             'names': len(keys),
             'sentences': sentences,

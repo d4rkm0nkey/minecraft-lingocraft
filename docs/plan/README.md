@@ -53,7 +53,7 @@ Ziel: Minecraft wird zum Sprachlern-Werkzeug. Items heißen in der Lernsprache, 
 - Auslöser: ausgewählter Hotbar-Slot oder Item darin ändert sich (`ItemNameSpeaker`, jeden Client-Tick).
 - Spam-Schutz im Kern (`SpeechThrottle`): 350 ms stabile Auswahl, dasselbe Item frühestens nach 5 s, mindestens 1 s zwischen zwei Namen, jede Änderung der Auswahl gibt höchstens einen Namen. Ein neuer Name bricht den laufenden ab.
 - Kategorie „Stimme/Sprache“ (`SoundSource.VOICE`): Der Vanilla-Regler steuert die Lautstärke. Schalter „Itemnamen vorlesen“ im Setup.
-- Audio: pro Sprache ein Audio-Pack mit allen Vanilla-Namen (1.849 `.ogg`, Stille an beiden Enden abgeschnitten), erzeugt von `tools/audio-pack/generate.py` mit Piper. Download wie das Sprachmodell nach `.minecraft/lingocraft/data/lingocraft-audio-<sprache>-1/`.
+- Audio: pro Sprache ein Audio-Pack mit allen Vanilla-Namen (1.849 `.ogg`, Stille an beiden Enden abgeschnitten), erzeugt von `tools/audio-pack/generate.py` mit Piper. Download wie das Sprachmodell nach `.minecraft/lingocraft/data/lingocraft-audio-<sprache>-2/`.
 - Abspielen: `SoundBufferLibraryMixin` beantwortet `lingocraft:sounds/names/<sprache>/<schlüssel>.ogg` direkt aus dem Pack, ohne Resource-Reload.
 - Veröffentlicht werden die Packs als Release-Assets `audio-packs-1` im GitHub-Repo.
 - Items ohne Audio (andere Mods) bleiben stumm. TTS zur Laufzeit (sherpa-onnx) ist für später.
