@@ -9,7 +9,8 @@
       "me.teajay.lingocraft.test.SetupClientGameTest",
       "me.teajay.lingocraft.test.ItemNamesClientGameTest",
       "me.teajay.lingocraft.test.SpeechClientGameTest",
-      "me.teajay.lingocraft.test.SpeakNamesClientGameTest"
+      "me.teajay.lingocraft.test.SpeakNamesClientGameTest",
+      "me.teajay.lingocraft.test.VoiceCommandClientGameTest"
     ]
   },
   "depends": {

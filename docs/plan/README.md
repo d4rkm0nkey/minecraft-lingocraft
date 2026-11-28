@@ -60,12 +60,13 @@ Ziel: Minecraft wird zum Sprachlern-Werkzeug. Items heißen in der Lernsprache, 
 
 ### 5. Sprachbefehl „take <item>“
 
-- Push-to-Talk-Taste (Standard `V`), Aufnahme per `TargetDataLine` mit 16 kHz mono.
-- Vosk erkennt frei. Die kleinen Modelle kennen viele Itemnamen nicht (Deutsch: 65 % der Wörter fehlen), deshalb keine Grammatik. Kandidaten: Items im Inventar, im Kreativmodus alle Items.
-- Vorlagen (Daten): `en` *take {item}*, `de` *nimm {item}*, `fr` *prends {item}*, `es` *toma {item}* (auch *coge*), `it` *prendi {item}*.
-- Matching im Kern: normalisieren, Vorlage parsen, Item fuzzy zuordnen, Inventar-Treffer bevorzugen.
-- Ausführung wie die mittlere Maustaste: in der Hotbar → Slot wählen; im Inventar → mit aktuellem Slot tauschen (Container-Klick `SWAP`); Kreativ → Item erzeugen.
-- HUD-Feedback: erkannter Text, Ergebnis (✓ oder Grund) und der korrekte Satz mit Artikel; der korrekte Satz wird optional vorgesprochen.
+- Push-to-Talk-Taste „Sprachbefehl (halten)“, Standard `V`, eigene Kategorie „LingoCraft“ in der Steuerung. Aufnahme nur ohne offenen Screen, höchstens 8 s, 16 kHz mono (`Recorder`).
+- Vosk erkennt frei auf einem eigenen Thread; das Modell bleibt nach dem ersten Befehl geladen. Die kleinen Modelle kennen viele Itemnamen nicht (Deutsch: 65 % der Wörter fehlen), deshalb keine Grammatik.
+- Vorlagen im Kern (`CommandLanguage`): `en` *take*, `de` *nimm*, `fr` *prends*, `es` *toma*/*coge*, `it` *prendi*. Artikel werden beim Abgleich ignoriert.
+- Kandidaten: Items im Inventar (Hotbar zuerst). Im Kreativmodus zusätzlich alle Items. Findet sich das Item nur außerhalb des Inventars: „du hast kein …“.
+- Ausführung (`TakeCommand`) wie die mittlere Maustaste: in der Hotbar → Slot wählen; im Inventar → mit dem aktuellen Slot tauschen (Container-Klick `SWAP`, geht auf Vanilla-Servern); Kreativ → Item in einen freien Hotbar-Slot, sonst in den aktuellen.
+- Rückmeldung in der Actionbar: erkannter Text mit ✔/✘ und, wenn das Gesagte abweicht, der korrekte Satz mit Artikel („→ nimm den Ofen“). Wechselt der Slot, wird der Name zusätzlich vorgelesen (Phase 4).
+- Noch nicht: Befehl in der eigenen Sprache erkennen und in der Lernsprache zurückgeben (bräuchte ein zweites Modell).
 
 ### 6. Befehlsbuch
 
@@ -80,7 +81,7 @@ Siehe [command-book.md](command-book.md).
 | 2 ✔ | `DualLanguage`, Tooltip, Artikeldaten | Inventar zeigt „tronco de roble“, Tooltip „Eichenstamm“ |
 | 3 ✔ | Suche (Kreativ, Rezeptbuch) | „eiche“ und „roble“ finden denselben Block |
 | 4 ✔ | Audio-Pack-Generator, Player, Debounce | Schnelles Scrollen spricht nur den Endslot (`SpeechThrottleTest`, `SpeakNamesClientGameTest`) |
-| 5 | Push-to-Talk, Vosk, Grammatik, Matching, Swap, HUD | „toma el tronco de roble“ legt den Stamm in den aktuellen Slot, auch auf einem Vanilla-Server |
+| 5 ✔ | Push-to-Talk, Vosk, Matching, Swap, HUD | „toma el tronco de roble“ legt den Stamm in den aktuellen Slot, auch auf einem Vanilla-Server (`VoiceCommandClientGameTest`) |
 | 6 | Befehlsbuch (Liste, Detail, Anhören, Üben) | Buch öffnet im Inventar wie das Rezeptbuch, Üben gibt Feedback |
 
 ```

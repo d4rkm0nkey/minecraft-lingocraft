@@ -21,5 +21,13 @@
   "lingocraft.setup.status_missing": "%s: no instalado (%s)",
   "lingocraft.setup.status_downloading": "%s: descargando… %s %%",
   "lingocraft.setup.status_failed": "%s: error en la descarga: %s",
-  "lingocraft.setup.status_unavailable": "%s: no disponible para este idioma"
+  "lingocraft.setup.status_unavailable": "%s: no disponible para este idioma",
+  "key.lingocraft.push_to_talk": "Comando de voz (mantener)",
+  "key.category.lingocraft.lingocraft": "LingoCraft",
+  "lingocraft.voice.listening": "🎤 Escuchando…",
+  "lingocraft.voice.no_model": "El reconocimiento de voz no está instalado. Descárgalo en los ajustes de LingoCraft.",
+  "lingocraft.voice.no_microphone": "No se encontró ningún micrófono.",
+  "lingocraft.voice.nothing_heard": "No se oyó nada.",
+  "lingocraft.voice.not_understood": "%s – no entendido",
+  "lingocraft.voice.not_in_inventory": "%s – no tienes: %s"
 }

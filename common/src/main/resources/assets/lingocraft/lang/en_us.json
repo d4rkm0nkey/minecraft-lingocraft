@@ -21,5 +21,13 @@
   "lingocraft.setup.status_missing": "%s: not installed (%s)",
   "lingocraft.setup.status_downloading": "%s: downloading… %s%%",
   "lingocraft.setup.status_failed": "%s: download failed: %s",
-  "lingocraft.setup.status_unavailable": "%s: not available for this language"
+  "lingocraft.setup.status_unavailable": "%s: not available for this language",
+  "key.lingocraft.push_to_talk": "Voice command (hold)",
+  "key.category.lingocraft.lingocraft": "LingoCraft",
+  "lingocraft.voice.listening": "🎤 Listening…",
+  "lingocraft.voice.no_model": "Speech recognition is not installed. Download it in the LingoCraft settings.",
+  "lingocraft.voice.no_microphone": "No microphone found.",
+  "lingocraft.voice.nothing_heard": "Nothing heard.",
+  "lingocraft.voice.not_understood": "%s – not understood",
+  "lingocraft.voice.not_in_inventory": "%s – you have no %s"
 }
