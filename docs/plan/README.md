@@ -1,0 +1,96 @@
+# LingoCraft – Gesamtplan (POC)
+
+Ziel: Minecraft wird zum Sprachlern-Werkzeug. Items heißen in der Lernsprache, der Tooltip zeigt die eigene Sprache, die Suche versteht beide Sprachen, Itemnamen werden vorgelesen, und der Spieler steuert das Spiel mit Sprachbefehlen in der Lernsprache.
+
+## Entscheidungen
+
+| Thema | Entscheidung |
+|---|---|
+| Name / Repo | LingoCraft, `minecraft-lingocraft` |
+| Plattform | Minecraft 26.3, Fabric und NeoForge, Java 25 |
+| Seite | Nur Client. Läuft auf Vanilla-Servern. |
+| Modus | Nur Itemnamen (`item.*`, `block.*`) in der Lernsprache, der Rest der Oberfläche bleibt in der eigenen Sprache |
+| Sprachen | de, en, fr, es, it – jede Sprache kann eigene Sprache oder Lernsprache sein |
+| TTS | Vorab erzeugte Audio-Packs (Piper, Build-Skript), Download beim Onboarding |
+| STT | Vosk, offline, freie Erkennung + unscharfer Abgleich (`CommandMatcher`). Grammatik scheidet aus, siehe [phase-0-spike.md](phase-0-spike.md) |
+| Sätze lernen | **Befehlsbuch** im Inventar, funktioniert wie das Rezeptbuch, kein Item. Siehe [command-book.md](command-book.md) |
+
+## Leitprinzipien der Architektur
+
+1. **Pure-Java-Kern (`core`):** Config, Befehlsdaten, Grammatik-Erzeugung, Matching, Debounce/Cooldown, Artikel-Logik. Ohne Minecraft-Klassen, per JUnit testbar.
+2. **Dünne Mixins:** Mixins melden nur Ereignisse oder hängen Widgets ein. Entscheidungen trifft der Kern.
+3. **Daten statt Code:** Befehle, Vorlagen, Erklärungen und Artikel stehen in JSON-Dateien pro Sprache. Ein neuer Befehl braucht nur einen Daten-Eintrag und einen Executor.
+4. **Module wie Talking Villagers:** `core`, `common`, `fabric`, `neoforge`, `build-logic`.
+
+## Features
+
+### 1. Sprachauswahl und Onboarding
+
+- Config: `config/lingocraft.json` mit `nativeLanguage`, `targetLanguage`, TTS-Lautstärke, Push-to-Talk-Taste.
+- Ist nichts gesetzt, öffnet beim ersten Titelbildschirm ein Onboarding-Screen: zwei Auswahlfelder (de/en/fr/es/it, Vorschlag für die eigene Sprache = aktuelle Spielsprache), „Probe hören“, „Mikrofon testen“, Download der Audio- und STT-Daten mit Fortschritt.
+- Eigene Sprache und Lernsprache dürfen nicht gleich sein.
+- Später änderbar über Mod Menu bzw. den NeoForge-Config-Screen.
+
+### 2. Itemnamen in der Lernsprache, Tooltip in der eigenen Sprache
+
+- Zwei `ClientLanguage`-Instanzen (eigene Sprache, Lernsprache), bei jedem Resource-Reload neu geladen.
+- `DualLanguage` wird per `Language.inject` gesetzt: Schlüssel mit `item.` und `block.` liefern die Lernsprache, alles andere die eigene Sprache. Der Cache in `TranslatableContents` muss danach invalidiert werden.
+- Tooltip: zusätzliche graue Zeile mit dem Namen in der eigenen Sprache (`ItemTooltipCallback` bzw. `ItemTooltipEvent`). Items mit eigenem Namen (Amboss) bekommen keine Zeile.
+- Wenn ein Artikel bekannt ist, zeigt der Tooltip ihn mit an (z. B. *el tronco de roble*). Siehe [Artikel](command-book.md#artikel-und-genus).
+
+### 3. Suche in beiden Sprachen
+
+- Kreativ-Suche indexiert Tooltip-Zeilen; die zweite Zeile wird voraussichtlich automatisch mit indexiert (im Spike prüfen). Nach Sprachwechsel die Suchbäume neu aufbauen.
+- Rezeptbuch: Mixin auf den Namensfilter, prüft beide Namen.
+- Normalisierung: Groß-/Kleinschreibung und Diakritika ignorieren.
+- Nicht im POC: JEI, EMI, REI.
+
+### 4. Itemname vorlesen
+
+- Auslöser: ausgewählter Hotbar-Slot oder Item darin ändert sich.
+- Spam-Schutz im Kern: 350 ms stabile Auswahl, dasselbe Item frühestens nach 5 s, mindestens 1 s zwischen zwei Ausgaben, neue Ausgabe bricht laufende ab.
+- Audio: pro Sprache ein „Language Audio Pack“ mit allen Vanilla-Itemnamen (ca. 1.500 `.ogg`, 20–30 MB), erzeugt mit Piper per Build-Skript, gehostet auf GitHub Releases. Abspielen über die Minecraft-Sound-Engine (Ansatz aus Talking Villagers).
+- Items ohne Audio (andere Mods) bleiben stumm. TTS zur Laufzeit (sherpa-onnx) ist für später.
+
+### 5. Sprachbefehl „take <item>“
+
+- Push-to-Talk-Taste (Standard `V`), Aufnahme per `TargetDataLine` mit 16 kHz mono.
+- Vosk erkennt frei. Die kleinen Modelle kennen viele Itemnamen nicht (Deutsch: 65 % der Wörter fehlen), deshalb keine Grammatik. Kandidaten: Items im Inventar, im Kreativmodus alle Items.
+- Vorlagen (Daten): `en` *take {item}*, `de` *nimm {item}*, `fr` *prends {item}*, `es` *toma {item}* (auch *coge*), `it` *prendi {item}*.
+- Matching im Kern: normalisieren, Vorlage parsen, Item fuzzy zuordnen, Inventar-Treffer bevorzugen.
+- Ausführung wie die mittlere Maustaste: in der Hotbar → Slot wählen; im Inventar → mit aktuellem Slot tauschen (Container-Klick `SWAP`); Kreativ → Item erzeugen.
+- HUD-Feedback: erkannter Text, Ergebnis (✓ oder Grund) und der korrekte Satz mit Artikel; der korrekte Satz wird optional vorgesprochen.
+
+### 6. Befehlsbuch
+
+Siehe [command-book.md](command-book.md).
+
+## Phasen
+
+| # | Inhalt | Abnahme |
+|---|---|---|
+| 0 | **Spike:** Vosk im Minecraft-JVM (Linux, Windows, macOS; Mikrofon-Berechtigung, Latenz, Natives für ARM), Piper-Qualität für die 5 Sprachen, `DualLanguage`-Inject, Kreativ-Suche über Tooltips, Buch-Button im `InventoryScreen` neben dem Rezeptbuch | Kurze Notiz pro Punkt: geht / geht mit Umweg / geht nicht |
+| 1 | Multiloader-Gerüst, Config, Onboarding, Download-Manager | Erststart fragt nach den Sprachen, Config bleibt erhalten |
+| 2 | `DualLanguage`, Tooltip, Artikeldaten | Inventar zeigt „tronco de roble“, Tooltip „Eichenstamm“ |
+| 3 | Suche (Kreativ, Rezeptbuch) | „eiche“ und „roble“ finden denselben Block |
+| 4 | Audio-Pack-Generator, Player, Debounce | Schnelles Scrollen spricht nur den Endslot |
+| 5 | Push-to-Talk, Vosk, Grammatik, Matching, Swap, HUD | „toma el tronco de roble“ legt den Stamm in den aktuellen Slot, auch auf einem Vanilla-Server |
+| 6 | Befehlsbuch (Liste, Detail, Anhören, Üben) | Buch öffnet im Inventar wie das Rezeptbuch, Üben gibt Feedback |
+
+```
+0 ──► 1 ──► 2 ──► 3
+            │
+            ├──► 4 ──► 5 ──► 6
+            └──────────────► 6 (Buch ohne Üben geht schon nach 2 und 4)
+```
+
+## Risiken
+
+| Risiko | Umgang |
+|---|---|
+| macOS: Launcher ohne Mikrofon-Berechtigung, Aufnahme liefert Stille | Im Spike prüfen; Mikrofontest im Onboarding erkennt Stille und erklärt die Lösung |
+| Vosk-Natives fehlen für eine Plattform | Spike; Sprachbefehle auf dieser Plattform deaktivieren, Rest der Mod läuft weiter |
+| Artikel/Genus fehlen in den Vanilla-Sprachdateien | Eigene Datendateien (siehe command-book.md); fehlt ein Eintrag, ohne Artikel anzeigen |
+| Itemnamen mit Argumenten (Tränke, Banner) | POC nutzt nur den Basisschlüssel |
+| Lizenzen der Piper-Stimmen | Nur Stimmen mit freier Lizenz (MIT, CC-BY) wählen und im Audio-Pack nennen |
+| Modrinth/CurseForge-Regeln zu Downloads | Es werden nur Daten geladen (Audio, Modelle), keine ausführbaren Dateien; im README offenlegen |
