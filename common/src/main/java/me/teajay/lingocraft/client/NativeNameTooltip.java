@@ -1,5 +1,6 @@
 package me.teajay.lingocraft.client;
 
+import me.teajay.lingocraft.LingoCraft;
 import me.teajay.lingocraft.core.grammar.Articles;
 import me.teajay.lingocraft.lang.Genders;
 import me.teajay.lingocraft.lang.LingoLanguages;
@@ -35,9 +36,11 @@ public final class NativeNameTooltip {
         String key = translatable.getKey();
         String targetName = itemName.getString();
         Component first = lines.getFirst();
-        Genders.withArticle(key, targetName, Articles.Case.NOMINATIVE)
-                .filter(withArticle -> first.getString().equals(targetName))
-                .ifPresent(withArticle -> lines.set(0, Component.literal(withArticle).withStyle(first.getStyle())));
+        if (!LingoCraft.config().targetLanguage.equals("en_us")) {
+            Genders.withArticle(LingoCraft.config().targetLanguage, key, targetName, Articles.Case.NOMINATIVE)
+                    .filter(withArticle -> first.getString().equals(targetName))
+                    .ifPresent(withArticle -> lines.set(0, Component.literal(withArticle).withStyle(first.getStyle())));
+        }
         if (!nativeLanguage.has(key)) {
             return;
         }

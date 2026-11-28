@@ -1,6 +1,7 @@
 package me.teajay.lingocraft.client;
 
 import me.teajay.lingocraft.audio.ItemNameSpeaker;
+import me.teajay.lingocraft.client.gui.book.CommandBookKey;
 import me.teajay.lingocraft.voice.VoiceCommands;
 import net.minecraft.client.Minecraft;
 
@@ -15,5 +16,6 @@ public final class LingoCraftClient {
         Onboarding.tick(client);
         ItemNameSpeaker.tick(client);
         VoiceCommands.tick(client);
+        CommandBookKey.tick(client);
     }
 }

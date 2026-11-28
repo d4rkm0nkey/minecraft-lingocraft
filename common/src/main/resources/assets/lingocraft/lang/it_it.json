@@ -29,5 +29,20 @@
   "lingocraft.voice.no_microphone": "Nessun microfono trovato.",
   "lingocraft.voice.nothing_heard": "Non ho sentito niente.",
   "lingocraft.voice.not_understood": "%s – non capito",
-  "lingocraft.voice.not_in_inventory": "%s – non hai: %s"
+  "lingocraft.voice.not_in_inventory": "%s – non hai: %s",
+  "lingocraft.command.take.template": "prendi <oggetto>",
+  "lingocraft.command.take.explanation": "Mette l'oggetto in mano (tasto centrale).",
+  "lingocraft.command.take.grammar": "prendi = imperativo di «prendere» (tu)",
+  "lingocraft.book.title": "Comandi vocali",
+  "lingocraft.book.button": "Comandi vocali",
+  "lingocraft.book.listen": "Ascolta",
+  "lingocraft.book.practice": "Esercitati",
+  "lingocraft.book.practice_listening": "Parla ora…",
+  "lingocraft.book.practice_ok": "✔ «%s»",
+  "lingocraft.book.practice_wrong": "Sentito: «%s»",
+  "lingocraft.book.practice_nothing": "Non ho sentito niente.",
+  "lingocraft.book.no_model": "Scarica prima il riconoscimento vocale.",
+  "lingocraft.book.hint": "Clicca un oggetto per cambiare l'esempio.",
+  "lingocraft.book.not_configured": "Scegli prima le tue lingue.",
+  "key.lingocraft.command_book": "Libro dei comandi"
 }

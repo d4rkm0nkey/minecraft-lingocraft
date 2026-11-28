@@ -1,6 +1,7 @@
 package me.teajay.lingocraft.client;
 
 import me.teajay.lingocraft.LingoCraft;
+import me.teajay.lingocraft.client.gui.book.CommandBookKey;
 import me.teajay.lingocraft.voice.VoiceCommands;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -12,6 +13,7 @@ public class LingoCraftFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         LingoCraft.initClient();
         KeyMappingHelper.registerKeyMapping(VoiceCommands.PUSH_TO_TALK);
+        KeyMappingHelper.registerKeyMapping(CommandBookKey.KEY);
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> NativeNameTooltip.append(stack, lines));
         ClientTickEvents.END_CLIENT_TICK.register(LingoCraftClient::tick);
     }

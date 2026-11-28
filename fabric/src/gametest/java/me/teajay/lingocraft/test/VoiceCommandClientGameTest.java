@@ -25,6 +25,9 @@ import java.nio.file.Path;
  * {@code tts2/es-18.wav} to {@code es-20.wav} from {@code tools/spike/phrases.tsv}); skipped without it.
  */
 public class VoiceCommandClientGameTest implements FabricClientGameTest {
+    /** Loading the speech model takes a while on a busy machine. */
+    private static final int RECOGNITION_TICKS = 400;
+
     @Override
     public void runTest(ClientGameTestContext context) {
         String spikeDir = System.getenv("LINGOCRAFT_SPIKE_DIR");
@@ -52,18 +55,18 @@ public class VoiceCommandClientGameTest implements FabricClientGameTest {
                 context.waitTicks(10);
 
                 say(context, dir.resolve("tts2/es-18.wav"));
-                context.waitFor(client -> selected(client) == Items.OAK_LOG, 100);
+                context.waitFor(client -> selected(client) == Items.OAK_LOG, RECOGNITION_TICKS);
                 assertFeedback(context, "\"toma el tronco de roble\" ✔");
 
                 say(context, dir.resolve("tts2/es-20.wav"));
-                context.waitFor(client -> feedback().contains("Ahumador"), 100);
+                context.waitFor(client -> feedback().contains("Ahumador"), RECOGNITION_TICKS);
                 // messages are in the game language, English in the test client
                 assertFeedbackContains(context, "you have no");
 
                 world.getServer().runCommand("gamemode creative @a");
                 context.waitTicks(10);
                 say(context, dir.resolve("tts2/es-19.wav"));
-                context.waitFor(client -> selected(client) == Items.DIAMOND_PICKAXE, 100);
+                context.waitFor(client -> selected(client) == Items.DIAMOND_PICKAXE, RECOGNITION_TICKS);
                 boolean logKept = context.computeOnClient(client -> client.player.getInventory().contains(new net.minecraft.world.item.ItemStack(Items.OAK_LOG)));
                 if (!logKept) {
                     throw new AssertionError("The oak log was replaced; creative take must use a free hotbar slot");

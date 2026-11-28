@@ -29,5 +29,20 @@
   "lingocraft.voice.no_microphone": "No se encontró ningún micrófono.",
   "lingocraft.voice.nothing_heard": "No se oyó nada.",
   "lingocraft.voice.not_understood": "%s – no entendido",
-  "lingocraft.voice.not_in_inventory": "%s – no tienes: %s"
+  "lingocraft.voice.not_in_inventory": "%s – no tienes: %s",
+  "lingocraft.command.take.template": "toma <objeto>",
+  "lingocraft.command.take.explanation": "Pone el objeto en tu mano (clic central).",
+  "lingocraft.command.take.grammar": "toma = imperativo de «tomar» (tú); también: coge",
+  "lingocraft.book.title": "Comandos de voz",
+  "lingocraft.book.button": "Comandos de voz",
+  "lingocraft.book.listen": "Escuchar",
+  "lingocraft.book.practice": "Practicar",
+  "lingocraft.book.practice_listening": "Habla ahora…",
+  "lingocraft.book.practice_ok": "✔ «%s»",
+  "lingocraft.book.practice_wrong": "Oído: «%s»",
+  "lingocraft.book.practice_nothing": "No se oyó nada.",
+  "lingocraft.book.no_model": "Descarga primero el reconocimiento de voz.",
+  "lingocraft.book.hint": "Haz clic en un objeto para cambiar el ejemplo.",
+  "lingocraft.book.not_configured": "Elige primero tus idiomas.",
+  "key.lingocraft.command_book": "Libro de comandos"
 }

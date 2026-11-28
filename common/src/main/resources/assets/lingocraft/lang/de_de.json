@@ -29,5 +29,20 @@
   "lingocraft.voice.no_microphone": "Kein Mikrofon gefunden.",
   "lingocraft.voice.nothing_heard": "Nichts gehört.",
   "lingocraft.voice.not_understood": "%s – nicht verstanden",
-  "lingocraft.voice.not_in_inventory": "%s – du hast kein(e) %s"
+  "lingocraft.voice.not_in_inventory": "%s – du hast kein(e) %s",
+  "lingocraft.command.take.template": "nimm <Item>",
+  "lingocraft.command.take.explanation": "Nimmt das Item in die Hand (Mittelklick).",
+  "lingocraft.command.take.grammar": "nimm = Imperativ von „nehmen“, Akkusativ: den/die/das",
+  "lingocraft.book.title": "Sprachbefehle",
+  "lingocraft.book.button": "Sprachbefehle",
+  "lingocraft.book.listen": "Anhören",
+  "lingocraft.book.practice": "Üben",
+  "lingocraft.book.practice_listening": "Sprich jetzt …",
+  "lingocraft.book.practice_ok": "✔ „%s“",
+  "lingocraft.book.practice_wrong": "Gehört: „%s“",
+  "lingocraft.book.practice_nothing": "Nichts gehört.",
+  "lingocraft.book.no_model": "Lade zuerst die Spracherkennung herunter.",
+  "lingocraft.book.hint": "Klicke ein Item für ein neues Beispiel.",
+  "lingocraft.book.not_configured": "Wähle zuerst deine Sprachen.",
+  "key.lingocraft.command_book": "Befehlsbuch"
 }

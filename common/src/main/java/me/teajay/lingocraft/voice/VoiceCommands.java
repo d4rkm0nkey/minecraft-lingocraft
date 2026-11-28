@@ -85,6 +85,22 @@ public final class VoiceCommands {
         }
     }
 
+    /** Recognises a recording in the learned language, e.g. for practising in the command book. Completes on the client thread. */
+    public static CompletableFuture<String> recognize(Minecraft client, byte[] pcm) {
+        String language = LingoCraft.config().targetLanguage;
+        Optional<Path> model = model(language);
+        if (model.isEmpty()) {
+            return CompletableFuture.failedFuture(new IllegalStateException("No speech model for " + language));
+        }
+        return CompletableFuture.supplyAsync(() -> recognize(language, model.get(), pcm), RECOGNITION)
+                .thenApplyAsync(heard -> heard, client);
+    }
+
+    /** Whether the speech model of the learned language is installed. */
+    public static boolean hasModel() {
+        return LingoCraft.config().isConfigured() && model(LingoCraft.config().targetLanguage).isPresent();
+    }
+
     /** Recognises a recording and runs the command. Public for the game tests, which use audio files instead of a microphone. */
     public static CompletableFuture<Void> process(Minecraft client, byte[] pcm) {
         String language = LingoCraft.config().targetLanguage;
@@ -159,7 +175,12 @@ public final class VoiceCommands {
 
     /** The sentence as the command book teaches it: "toma el tronco de roble". */
     static String correctSentence(CommandLanguage commands, Candidate item) {
-        String object = Genders.withArticle(item.key(), item.name(), Articles.Case.ACCUSATIVE).orElse(item.name());
+        return takeSentence(LingoCraft.config().targetLanguage, commands, item.key(), item.name());
+    }
+
+    /** "nimm den Eichenstamm"; without known gender "nimm Eichenstamm". */
+    public static String takeSentence(String language, CommandLanguage commands, String key, String name) {
+        String object = Genders.withArticle(language, key, name, Articles.Case.ACCUSATIVE).orElse(name);
         return commands.takeVerbs().getFirst() + " " + object;
     }
 

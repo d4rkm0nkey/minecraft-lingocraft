@@ -36,7 +36,7 @@ public final class LingoLanguages {
         }
         nativeLanguage = load(resourceManager, config.nativeLanguage);
         targetLanguage = load(resourceManager, config.targetLanguage);
-        Genders.load(resourceManager, config.targetLanguage);
+        Genders.load(resourceManager, config.targetLanguage, config.nativeLanguage);
         Set<String> keys = nameKeys();
         Language.inject(new DualLanguage(game, targetLanguage, keys));
         LingoCraft.LOG.info("Item names in {} ({} names), tooltips in {}", config.targetLanguage, keys.size(), config.nativeLanguage);

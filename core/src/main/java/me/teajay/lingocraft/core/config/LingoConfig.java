@@ -27,6 +27,8 @@ public final class LingoConfig {
     public String targetLanguage;
     /** Read the name of the selected item aloud. Null in configs written before the option existed: on. */
     public Boolean speakItemNames = true;
+    /** The command book in the inventory stays open like the recipe book. */
+    public boolean commandBookOpen;
 
     public LingoConfig() {
     }

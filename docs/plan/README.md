@@ -70,7 +70,7 @@ Ziel: Minecraft wird zum Sprachlern-Werkzeug. Items heißen in der Lernsprache, 
 
 ### 6. Befehlsbuch
 
-Siehe [command-book.md](command-book.md).
+Siehe [command-book.md](command-book.md), Abschnitt „Umgesetzt (POC)“.
 
 ## Phasen
 
@@ -82,7 +82,7 @@ Siehe [command-book.md](command-book.md).
 | 3 ✔ | Suche (Kreativ, Rezeptbuch) | „eiche“ und „roble“ finden denselben Block |
 | 4 ✔ | Audio-Pack-Generator, Player, Debounce | Schnelles Scrollen spricht nur den Endslot (`SpeechThrottleTest`, `SpeakNamesClientGameTest`) |
 | 5 ✔ | Push-to-Talk, Vosk, Matching, Swap, HUD | „toma el tronco de roble“ legt den Stamm in den aktuellen Slot, auch auf einem Vanilla-Server (`VoiceCommandClientGameTest`) |
-| 6 | Befehlsbuch (Liste, Detail, Anhören, Üben) | Buch öffnet im Inventar wie das Rezeptbuch, Üben gibt Feedback |
+| 6 ✔ | Befehlsbuch (Detail, Anhören, Üben) | Buch öffnet im Inventar wie das Rezeptbuch, Üben gibt Feedback |
 
 ```
 0 ──► 1 ──► 2 ──► 3

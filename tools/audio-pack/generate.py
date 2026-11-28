@@ -7,6 +7,7 @@ Usage:
 
 Output:
   <out>/lingocraft-audio-<language>-<version>/<translation key>.ogg
+  <out>/lingocraft-audio-<language>-<version>/take.<translation key>.ogg   (with --sentences)
   <out>/lingocraft-audio-<language>-<version>/pack.json
   <out>/lingocraft-audio-<language>-<version>.zip   (the directory above, for the download)
 
@@ -41,6 +42,8 @@ def main():
     parser.add_argument('--version', required=True)
     parser.add_argument('--out', required=True)
     parser.add_argument('--limit', type=int, default=0, help='only the first N names, for tests')
+    parser.add_argument('--sentences', help='TSV from ./gradlew :core:exportSentences: key, "take" sentence; '
+                                              'spoken into take.<key>.ogg')
     args = parser.parse_args()
 
     from piper import PiperVoice  # imported late so --help works without piper
@@ -52,6 +55,15 @@ def main():
     keys = [k for k in english if NAME_KEY.fullmatch(k) and k in lang and '%' not in lang[k]]
     if args.limit:
         keys = keys[:args.limit]
+    texts = {key: (key, lang[key]) for key in keys}
+    sentences = 0
+    if args.sentences:
+        with open(args.sentences, encoding='utf-8') as f:
+            for line in f:
+                key, sentence = line.rstrip('\n').split('\t')
+                if key in texts:
+                    texts['take.' + key] = ('take.' + key, sentence)
+                    sentences += 1
 
     pack_id = f'lingocraft-audio-{args.language}-{args.version}'
     pack_dir = os.path.join(args.out, pack_id)
@@ -60,18 +72,18 @@ def main():
 
     start = time.time()
     with tempfile.TemporaryDirectory() as tmp:
-        for index, key in enumerate(keys):
-            target = os.path.join(pack_dir, key + '.ogg')
+        for index, (file, text) in enumerate(texts.values()):
+            target = os.path.join(pack_dir, file + '.ogg')
             if os.path.exists(target):
                 continue
             wav = os.path.join(tmp, 'name.wav')
             with wave.open(wav, 'wb') as w:
-                voice.synthesize_wav(lang[key], w)
+                voice.synthesize_wav(text, w)
             subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-i', wav, '-af', TRIM,
                             '-ac', '1', '-c:a', 'libvorbis', '-q:a', '3', target + '.part.ogg'], check=True)
             os.replace(target + '.part.ogg', target)
             if index % 100 == 0:
-                print(f'{args.language}: {index}/{len(keys)} after {time.time() - start:.0f}s', flush=True)
+                print(f'{args.language}: {index}/{len(texts)} after {time.time() - start:.0f}s', flush=True)
 
     with open(os.path.join(pack_dir, 'pack.json'), 'w', encoding='utf-8') as f:
         json.dump({
@@ -81,6 +93,7 @@ def main():
             'voice': os.path.basename(args.voice).removesuffix('.onnx'),
             'voice_license': args.voice_license,
             'names': len(keys),
+            'sentences': sentences,
         }, f, indent=2)
 
     archive = os.path.join(args.out, pack_id + '.zip')
@@ -90,6 +103,7 @@ def main():
     with open(archive, 'rb') as f:
         digest = hashlib.sha256(f.read()).hexdigest()
     print(json.dumps({'id': pack_id, 'sha256': digest, 'size': os.path.getsize(archive), 'names': len(keys),
+                      'sentences': sentences,
                       'seconds': round(time.time() - start)}))
 
 

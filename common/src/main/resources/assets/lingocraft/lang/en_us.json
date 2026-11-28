@@ -29,5 +29,20 @@
   "lingocraft.voice.no_microphone": "No microphone found.",
   "lingocraft.voice.nothing_heard": "Nothing heard.",
   "lingocraft.voice.not_understood": "%s – not understood",
-  "lingocraft.voice.not_in_inventory": "%s – you have no %s"
+  "lingocraft.voice.not_in_inventory": "%s – you have no %s",
+  "lingocraft.command.take.template": "take <item>",
+  "lingocraft.command.take.explanation": "Puts the item in your hand (middle click).",
+  "lingocraft.command.take.grammar": "take = imperative of \"to take\"",
+  "lingocraft.book.title": "Voice commands",
+  "lingocraft.book.button": "Voice commands",
+  "lingocraft.book.listen": "Listen",
+  "lingocraft.book.practice": "Practice",
+  "lingocraft.book.practice_listening": "Speak now…",
+  "lingocraft.book.practice_ok": "✔ \"%s\"",
+  "lingocraft.book.practice_wrong": "Heard \"%s\"",
+  "lingocraft.book.practice_nothing": "Nothing heard.",
+  "lingocraft.book.no_model": "Download the speech recognition first.",
+  "lingocraft.book.hint": "Click an item for a new example.",
+  "lingocraft.book.not_configured": "Choose your languages first.",
+  "key.lingocraft.command_book": "Voice command book"
 }

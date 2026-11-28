@@ -2,6 +2,7 @@ package me.teajay.lingocraft.client;
 
 import me.teajay.lingocraft.LingoCraft;
 import me.teajay.lingocraft.client.gui.LanguageSetupScreen;
+import me.teajay.lingocraft.client.gui.book.CommandBookKey;
 import me.teajay.lingocraft.voice.VoiceCommands;
 import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.IEventBus;
@@ -21,6 +22,7 @@ public class LingoCraftNeoForgeClient {
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             event.registerCategory(VoiceCommands.CATEGORY);
             event.register(VoiceCommands.PUSH_TO_TALK);
+            event.register(CommandBookKey.KEY);
         });
         container.registerExtensionPoint(IConfigScreenFactory.class, (modContainer, parent) -> new LanguageSetupScreen(parent));
         NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> NativeNameTooltip.append(event.getItemStack(), event.getToolTip()));

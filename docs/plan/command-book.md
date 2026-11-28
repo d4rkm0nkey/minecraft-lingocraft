@@ -70,6 +70,16 @@ Die Vanilla-Sprachdateien kennen kein Genus. Für korrekte Sätze in de, fr, es 
 - Die Erkennung akzeptiert jeden oder keinen Artikel; gelehrt und vorgesprochen wird immer die korrekte Form.
 - Nebeneffekt fürs Lernen: Der Tooltip kann den Artikel anzeigen (*der Eichenstamm*, *el tronco de roble*).
 
+## Umgesetzt (POC)
+
+- Button mit Buch-und-Feder-Symbol rechts neben dem Rezeptbuch-Button (`InventoryScreenMixin`). Offen/zu wird in der Config gespeichert; Rezeptbuch und Befehlsbuch schließen sich gegenseitig.
+- Panel an der Stelle des Rezeptbuchs (147 × 166), das Inventar rückt nach rechts. Klicks auf das Panel gelten nicht als „außerhalb“, ein getragenes Item fällt also nicht.
+- Inhalt (`CommandBookPanel`): Vorlage in Lern- und eigener Sprache, Erklärung in beiden Sprachen, Grammatik-Hinweis in der Lernsprache, Beispiel mit Item-Symbol in beiden Sprachen mit Artikel, „Anhören“, „Üben“ (3 s Aufnahme, Vergleich mit dem Beispielsatz).
+- Klick auf ein Item im Inventar setzt es ins Beispiel (der normale Klick passiert trotzdem).
+- „Anhören“ spielt den ganzen Satz aus dem Audio-Pack (`take.<schlüssel>.ogg`, erzeugt aus `:core:exportSentences`), ohne Satz wenigstens den Namen.
+- Taste `B` öffnet das Inventar mit Buch; im Kreativmodus und bei zu schmalem Fenster öffnet das Buch als eigener Screen (`CommandBookScreen`).
+- Abweichungen vom Entwurf: keine Liste und keine Reiter, solange es nur *take* gibt; keine Überschrift, damit Beispiel und Übersetzung Platz haben; der Grammatik-Hinweis steht nur in der Lernsprache.
+
 ## Später
 
 - Weitere Befehle (*drop*, *eat*, *equip*, *craft*) schalten sich nach und nach frei, z. B. per Advancement („Nutze *take* 10-mal“). Gesperrte Befehle stehen grau in der Liste.

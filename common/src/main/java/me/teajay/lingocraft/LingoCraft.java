@@ -50,6 +50,11 @@ public final class LingoCraft {
         }
     }
 
+    /** Saves changes made to {@link #config()}. */
+    public static void saveConfig() {
+        setConfig(config);
+    }
+
     private static Path configFile() {
         return Services.PLATFORM.getConfigDir().resolve(MOD_ID + ".json");
     }

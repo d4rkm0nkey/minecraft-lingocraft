@@ -47,3 +47,13 @@ configurations {
 artifacts {
     coreJava sourceSets.main.java.sourceDirectories.singleFile
 }
+
+// writes build/sentences/<language>.tsv with the "take" sentence of every item, for tools/audio-pack/generate.py
+// ./gradlew :core:exportSentences -PlangDir=<dir with the Minecraft language files>
+tasks.register('exportSentences', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'me.teajay.lingocraft.core.tools.SentenceExport'
+    args = [project.findProperty('langDir') ?: '',
+            rootProject.file('common/src/main/resources/assets/lingocraft/genders').absolutePath,
+            rootProject.file('build/sentences').absolutePath]
+}

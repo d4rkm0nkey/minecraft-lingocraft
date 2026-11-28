@@ -16,19 +16,26 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Grammatical gender of the item names in the learned language, from {@code assets/lingocraft/genders/<language>.json}.
- * Resource packs can add or fix entries; later packs win.
+ * Grammatical gender of the item names in the learned and the native language, from
+ * {@code assets/lingocraft/genders/<language>.json}. Resource packs can add or fix entries; later packs win.
  */
 public final class Genders {
-    private static String language = "";
-    private static Map<String, String> genders = Map.of();
+    private static Map<String, Map<String, String>> byLanguage = Map.of();
 
     private Genders() {
     }
 
-    static void load(ResourceManager resourceManager, String targetLanguage) {
+    static void load(ResourceManager resourceManager, String... languages) {
+        Map<String, Map<String, String>> loaded = new HashMap<>();
+        for (String language : languages) {
+            loaded.put(language, load(resourceManager, language));
+        }
+        byLanguage = Map.copyOf(loaded);
+    }
+
+    private static Map<String, String> load(ResourceManager resourceManager, String language) {
         Map<String, String> loaded = new HashMap<>();
-        Identifier id = LingoCraft.id("genders/" + targetLanguage + ".json");
+        Identifier id = LingoCraft.id("genders/" + language + ".json");
         for (Resource resource : resourceManager.getResourceStack(id)) {
             try (Reader reader = resource.openAsReader()) {
                 JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
@@ -37,23 +44,23 @@ public final class Genders {
                 LingoCraft.LOG.warn("Could not read {} from {}", id, resource.sourcePackId(), e);
             }
         }
-        language = targetLanguage;
-        genders = Map.copyOf(loaded);
+        return Map.copyOf(loaded);
     }
 
     static void clear() {
-        language = "";
-        genders = Map.of();
+        byLanguage = Map.of();
     }
 
     /**
-     * The name with its definite article in the learned language, e.g. "el tronco de roble".
+     * The name with its definite article, e.g. "el tronco de roble".
      *
-     * @param key  translation key of the item name
-     * @param name the name in the learned language
+     * @param language Minecraft language code, the learned or the native language
+     * @param key      translation key of the item name
+     * @param name     the name in that language
      */
-    public static Optional<String> withArticle(String key, String name, Articles.Case grammaticalCase) {
-        String gender = genders.get(key);
+    public static Optional<String> withArticle(String language, String key, String name, Articles.Case grammaticalCase) {
+        // English has no gender file, every name takes "the"
+        String gender = language.equals("en_us") ? "m" : byLanguage.getOrDefault(language, Map.of()).get(key);
         return gender == null ? Optional.empty() : Articles.withArticle(language, gender, name, grammaticalCase);
     }
 }

@@ -11,7 +11,7 @@ import java.io.ByteArrayOutputStream;
 /**
  * Records from the microphone on a background thread while push-to-talk is held.
  */
-final class Recorder {
+public final class Recorder {
     /** Longer recordings are cut off, a command is a few words. */
     private static final int MAX_SECONDS = 8;
 
@@ -26,7 +26,7 @@ final class Recorder {
         this.thread.setDaemon(true);
     }
 
-    static Recorder start() throws LineUnavailableException {
+    public static Recorder start() throws LineUnavailableException {
         AudioFormat format = new AudioFormat(SpeechRecognizer.SAMPLE_RATE, 16, 1, true, false);
         TargetDataLine line = AudioSystem.getTargetDataLine(format);
         line.open(format);
@@ -51,7 +51,7 @@ final class Recorder {
     }
 
     /** Stops recording and returns what was recorded. */
-    byte[] stop() {
+    public byte[] stop() {
         running = false;
         line.stop();
         line.close();
