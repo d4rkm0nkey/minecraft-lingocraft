@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +30,6 @@ public class ItemNamesClientGameTest implements FabricClientGameTest {
         });
 
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            world.getServer().runCommand("gamemode creative @a");
             context.waitTicks(20);
             context.runOnClient(client -> {
                 assertEquals("Tronco de roble", new ItemStack(Items.OAK_LOG).getHoverName().getString(), "item name in the learned language");
@@ -42,6 +42,29 @@ public class ItemNamesClientGameTest implements FabricClientGameTest {
                 assertEquals(List.of("Tronco de roble", "Eichenstamm"), texts.subList(0, 2), "tooltip with the native name as second line");
             });
 
+            // survival inventory: hover the oak log and show the tooltip
+            world.getServer().runCommand("gamemode survival @a");
+            world.getServer().runCommand("give @a minecraft:oak_log 16");
+            context.waitTicks(10);
+            context.getInput().pressKey(options -> options.keyInventory);
+            context.waitFor(client -> client.gui.screen() instanceof InventoryScreen);
+            double[] slot = context.computeOnClient(client -> {
+                // first hotbar slot; the inventory is 176 x 166 and centred while the recipe book is closed
+                int left = (client.gui.screen().width - 176) / 2;
+                int top = (client.gui.screen().height - 166) / 2;
+                // the mouse works in window coordinates, see MouseHandler
+                var window = client.getWindow();
+                return new double[]{(left + 16) * (double) window.getScreenWidth() / window.getGuiScaledWidth(),
+                        (top + 150) * (double) window.getScreenHeight() / window.getGuiScaledHeight()};
+            });
+            context.getInput().setCursorPos(slot[0], slot[1]);
+            context.waitTicks(5);
+            context.takeScreenshot("lingocraft-tooltip");
+            context.getInput().pressKey(options -> options.keyInventory);
+            context.waitFor(client -> client.gui.screen() == null);
+
+            world.getServer().runCommand("gamemode creative @a");
+            context.waitTicks(10);
             context.getInput().pressKey(options -> options.keyInventory);
             context.waitFor(client -> client.gui.screen() instanceof CreativeModeInventoryScreen);
             context.getInput().pressKey(options -> options.keyChat);

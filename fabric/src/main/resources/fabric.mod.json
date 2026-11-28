@@ -16,6 +16,9 @@
     "entrypoints": {
         "client": [
             "me.teajay.lingocraft.client.LingoCraftFabricClient"
+        ],
+        "modmenu": [
+            "me.teajay.lingocraft.client.LingoCraftModMenu"
         ]
     },
     "mixins": [

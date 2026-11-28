@@ -6,6 +6,7 @@
   "environment": "*",
   "entrypoints": {
     "fabric-client-gametest": [
+      "me.teajay.lingocraft.test.SetupClientGameTest",
       "me.teajay.lingocraft.test.ItemNamesClientGameTest",
       "me.teajay.lingocraft.test.SpeechClientGameTest"
     ]

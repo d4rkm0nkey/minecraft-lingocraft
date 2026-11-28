@@ -27,7 +27,8 @@ Ziel: Minecraft wird zum Sprachlern-Werkzeug. Items heißen in der Lernsprache, 
 ### 1. Sprachauswahl und Onboarding
 
 - Config: `config/lingocraft.json` mit `nativeLanguage`, `targetLanguage`, TTS-Lautstärke, Push-to-Talk-Taste.
-- Ist nichts gesetzt, öffnet beim ersten Titelbildschirm ein Onboarding-Screen: zwei Auswahlfelder (de/en/fr/es/it, Vorschlag für die eigene Sprache = aktuelle Spielsprache), „Probe hören“, „Mikrofon testen“, Download der Audio- und STT-Daten mit Fortschritt.
+- Ist nichts gesetzt, öffnet beim ersten Titelbildschirm ein Onboarding-Screen: zwei Auswahlfelder (de/en/fr/es/it, Vorschlag für die eigene Sprache = aktuelle Spielsprache), „Mikrofon testen“ (Pegel und erkannter Text), Download des Sprachmodells mit Fortschritt. „Probe hören“ kommt mit den Audio-Packs in Phase 4.
+- Daten liegen in `.minecraft/lingocraft/data/`, geprüft per SHA-256, entpackt erst in ein Temp-Verzeichnis. „Später“ fragt beim nächsten Spielstart wieder.
 - Eigene Sprache und Lernsprache dürfen nicht gleich sein.
 - Später änderbar über Mod Menu bzw. den NeoForge-Config-Screen.
 
@@ -69,8 +70,8 @@ Siehe [command-book.md](command-book.md).
 
 | # | Inhalt | Abnahme |
 |---|---|---|
-| 0 | **Spike:** Vosk im Minecraft-JVM (Linux, Windows, macOS; Mikrofon-Berechtigung, Latenz, Natives für ARM), Piper-Qualität für die 5 Sprachen, `DualLanguage`-Inject, Kreativ-Suche über Tooltips, Buch-Button im `InventoryScreen` neben dem Rezeptbuch | Kurze Notiz pro Punkt: geht / geht mit Umweg / geht nicht |
-| 1 | Multiloader-Gerüst, Config, Onboarding, Download-Manager | Erststart fragt nach den Sprachen, Config bleibt erhalten |
+| 0 ✔ | **Spike:** Vosk im Minecraft-JVM (Linux, Windows, macOS; Mikrofon-Berechtigung, Latenz, Natives für ARM), Piper-Qualität für die 5 Sprachen, `DualLanguage`-Inject, Kreativ-Suche über Tooltips, Buch-Button im `InventoryScreen` neben dem Rezeptbuch | Kurze Notiz pro Punkt: geht / geht mit Umweg / geht nicht |
+| 1 ✔ | Multiloader-Gerüst, Config, Onboarding, Download-Manager | Erststart fragt nach den Sprachen, Config bleibt erhalten (`SetupClientGameTest`) |
 | 2 | `DualLanguage`, Tooltip, Artikeldaten | Inventar zeigt „tronco de roble“, Tooltip „Eichenstamm“ |
 | 3 | Suche (Kreativ, Rezeptbuch) | „eiche“ und „roble“ finden denselben Block |
 | 4 | Audio-Pack-Generator, Player, Debounce | Schnelles Scrollen spricht nur den Endslot |

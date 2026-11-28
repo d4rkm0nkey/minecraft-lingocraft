@@ -1,0 +1,21 @@
+{
+  "lingocraft.setup.title": "LingoCraft – Scegli le tue lingue",
+  "lingocraft.setup.intro": "Gli oggetti hanno il nome nella lingua che impari. Il suggerimento mostra il nome nella tua lingua, e puoi controllare il gioco con la voce.",
+  "lingocraft.setup.native": "Parlo",
+  "lingocraft.setup.target": "Imparo",
+  "lingocraft.setup.same_language": "Scegli due lingue diverse.",
+  "lingocraft.setup.speech_installed": "Riconoscimento vocale: installato ✔",
+  "lingocraft.setup.speech_missing": "Riconoscimento vocale: non installato (%s)",
+  "lingocraft.setup.speech_downloading": "Riconoscimento vocale: download in corso… %s %%",
+  "lingocraft.setup.speech_failed": "Download non riuscito: %s",
+  "lingocraft.setup.speech_unavailable": "Nessun riconoscimento vocale per questa lingua",
+  "lingocraft.setup.download": "Scarica",
+  "lingocraft.setup.mic_test": "Prova microfono",
+  "lingocraft.setup.mic_listening": "Parla ora… (%s secondi)",
+  "lingocraft.setup.mic_none": "Nessun microfono trovato.",
+  "lingocraft.setup.mic_silent": "Silenzio. Il microfono è disattivato o Minecraft non ha il permesso?",
+  "lingocraft.setup.mic_level": "Il microfono funziona (livello %s %%).",
+  "lingocraft.setup.mic_heard": "Livello %s %%, sentito: «%s»",
+  "lingocraft.setup.done": "Fatto",
+  "lingocraft.setup.later": "Più tardi"
+}
