@@ -20,6 +20,10 @@ tasks.withType(Jar).configureEach {
     from(rootProject.file('LICENSE')) {
         rename { "${it}_${mod_name}" }
     }
+    // licenses of the bundled libraries, see THIRD_PARTY.md
+    from(rootProject.file('THIRD_PARTY.md')) {
+        rename { "THIRD_PARTY_${mod_name}.md" }
+    }
 }
 
 jar {
@@ -82,6 +86,21 @@ publishing {
         maven {
             url System.getenv('local_maven_url')
         }
+    }
+}
+
+// sherpa-onnx publishes its Java jars as GitHub release assets, not on Maven Central
+repositories {
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'sherpa-onnx releases'
+                url = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/'
+                patternLayout { artifact 'v[revision]/[module]-[revision].[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'k2fsa' }
     }
 }
 

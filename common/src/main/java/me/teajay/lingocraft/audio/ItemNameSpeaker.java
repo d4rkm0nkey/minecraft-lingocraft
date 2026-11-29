@@ -3,7 +3,12 @@ package me.teajay.lingocraft.audio;
 import me.teajay.lingocraft.LingoCraft;
 import me.teajay.lingocraft.core.config.LingoConfig;
 import me.teajay.lingocraft.core.speech.SpeechThrottle;
+import me.teajay.lingocraft.core.grammar.Articles;
+import me.teajay.lingocraft.lang.Genders;
+import me.teajay.lingocraft.lang.LingoLanguages;
+import me.teajay.lingocraft.speech.Speech;
 import net.minecraft.client.Minecraft;
+import net.minecraft.locale.Language;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -20,15 +25,17 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Reads the name of the selected hotbar item aloud in the learned language, throttled by {@link SpeechThrottle}.
+ * Reads the name of the selected hotbar item aloud in the learned language with {@link Speech}, throttled by
+ * {@link SpeechThrottle}.
  * Plays in the "Voice/Speech" sound category, so the vanilla slider controls the volume.
  */
 public final class ItemNameSpeaker {
     private static final SpeechThrottle THROTTLE = new SpeechThrottle();
     private static @Nullable SoundInstance current;
-    /** Last checked name and whether its audio exists, so the file system is asked only when the item changes. */
+    /** Last checked name and whether it can be spoken, so the file system is asked only when the item changes. */
     private static @Nullable String checkedKey;
     private static boolean checkedHasAudio;
+    private static @Nullable String lastText;
 
     private ItemNameSpeaker() {
     }
@@ -51,12 +58,12 @@ public final class ItemNameSpeaker {
         String id = language + "/" + key;
         if (!id.equals(checkedKey)) {
             checkedKey = id;
-            checkedHasAudio = NameAudio.has(language, key);
+            checkedHasAudio = Speech.available(language);
         }
         return checkedHasAudio;
     }
 
-    /** Forgets which names have audio, e.g. after an audio pack was installed. */
+    /** Forgets which names can be spoken, e.g. after a voice was installed. */
     public static void refresh() {
         checkedKey = null;
     }
@@ -75,14 +82,28 @@ public final class ItemNameSpeaker {
         return current != null && Minecraft.getInstance().getSoundManager().isActive(current);
     }
 
+    /** The text of the last name spoken, or null; for tests. */
+    public static @Nullable String lastText() {
+        return lastText;
+    }
+
+    /** "el tronco de roble" in the learned language; without known gender just the name. */
+    static String spokenName(String language, String key) {
+        Language names = LingoLanguages.targetLanguage();
+        String name = names == null ? key : names.getOrDefault(key);
+        return language.equals("en_us") ? name : Genders.withArticle(language, key, name, Articles.Case.NOMINATIVE).orElse(name);
+    }
+
     /** The id of the last name played, or null. */
     public static @Nullable Identifier lastPlayed() {
         return current == null ? null : current.getIdentifier();
     }
 
-    /** Plays a name now and stops the one that is playing. */
+    /** Speaks a name now, with its article if the gender is known ("el tronco de roble"), and stops what is playing. */
     public static void play(String language, String key) {
-        playSound(NameAudio.soundId(language, key));
+        String text = spokenName(language, key);
+        lastText = text;
+        Speech.say(language, text);
     }
 
     /** Plays any sound of this mod, e.g. a {@link GeneratedSounds generated} one, and stops the one that is playing. */

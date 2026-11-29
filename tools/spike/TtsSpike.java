@@ -22,7 +22,11 @@ public class TtsSpike {
     public static void main(String[] args) throws Exception {
         Path spike = Path.of(args[0]);
         Path voice = spike.resolve("tts").resolve(args[1]);
-        String name = args[1].replace("vits-piper-", "");
+        String name = args[1];
+        Path onnx;
+        try (var files = java.nio.file.Files.list(voice)) {
+            onnx = files.filter(f -> f.toString().endsWith(".onnx")).findFirst().orElseThrow();
+        }
         int threads = Integer.parseInt(args[3]);
         List<String> sentences = List.of(args).subList(4, args.length);
 
@@ -30,7 +34,7 @@ public class TtsSpike {
         OfflineTtsConfig config = OfflineTtsConfig.builder()
                 .setModel(OfflineTtsModelConfig.builder()
                         .setVits(OfflineTtsVitsModelConfig.builder()
-                                .setModel(voice.resolve(name + ".onnx").toString())
+                                .setModel(onnx.toString())
                                 .setTokens(voice.resolve("tokens.txt").toString())
                                 .setDataDir(voice.resolve("espeak-ng-data").toString())
                                 .setLengthScale(1.3f)

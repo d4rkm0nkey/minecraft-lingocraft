@@ -49,6 +49,13 @@ dependencies {
     // speech recognition with native libraries for Windows, Linux x64 and macOS; JNA comes with Minecraft
     implementation("com.alphacephei:vosk:${vosk_version}") { transitive = false }
     jarJar("com.alphacephei:vosk:${vosk_version}") { transitive = false }
+    // speech synthesis with the native libraries for every platform; they unpack themselves at runtime
+    implementation("k2fsa:sherpa-onnx-jvm:${sherpa_version}")
+    jarJar("k2fsa:sherpa-onnx-jvm:${sherpa_version}")
+    for (platform in ['linux-x64', 'linux-aarch64', 'win-x64', 'win-arm64', 'osx-x64', 'osx-aarch64']) {
+        runtimeOnly("k2fsa:sherpa-onnx-native-lib-${platform}:${sherpa_version}")
+        jarJar("k2fsa:sherpa-onnx-native-lib-${platform}:${sherpa_version}")
+    }
 }
 
 // Implement mcgradleconventions loader attribute

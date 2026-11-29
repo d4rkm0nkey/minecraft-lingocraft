@@ -16,7 +16,7 @@
   "lingocraft.setup.speak": "Read item names aloud",
   "lingocraft.setup.listen": "Listen",
   "lingocraft.setup.speech": "Speech recognition",
-  "lingocraft.setup.audio": "Spoken item names",
+  "lingocraft.setup.audio": "Voice",
   "lingocraft.setup.status_installed": "%s: installed ✔",
   "lingocraft.setup.status_missing": "%s: not installed (%s)",
   "lingocraft.setup.status_downloading": "%s: downloading… %s%%",

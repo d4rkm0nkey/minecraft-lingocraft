@@ -16,6 +16,13 @@ dependencies {
     // speech recognition with native libraries for Windows, Linux x64 and macOS; JNA comes with Minecraft
     implementation("com.alphacephei:vosk:${vosk_version}") { transitive = false }
     include("com.alphacephei:vosk:${vosk_version}") { transitive = false }
+    // speech synthesis with the native libraries for every platform; they unpack themselves at runtime
+    implementation("k2fsa:sherpa-onnx-jvm:${sherpa_version}")
+    include("k2fsa:sherpa-onnx-jvm:${sherpa_version}")
+    for (platform in ['linux-x64', 'linux-aarch64', 'win-x64', 'win-arm64', 'osx-x64', 'osx-aarch64']) {
+        runtimeOnly("k2fsa:sherpa-onnx-native-lib-${platform}:${sherpa_version}")
+        include("k2fsa:sherpa-onnx-native-lib-${platform}:${sherpa_version}")
+    }
     // optional at runtime: without Mod Menu the mod simply has no config button in the mod list
     compileOnly("com.terraformersmc:modmenu:${modmenu_version}")
     localRuntime("com.terraformersmc:modmenu:${modmenu_version}")
@@ -32,15 +39,6 @@ fabricApi {
         enableGameTests = false
         enableClientGameTests = true
         eula = true
-    }
-}
-
-// feasibility test of speech synthesis at runtime (TtsClientGameTest): sherpa-onnx 1.13 with eSpeak, from .spike/sherpa;
-// the gametest source set only exists after fabricApi.configureTests above
-dependencies {
-    def sherpa = rootProject.files('.spike/sherpa/sherpa-onnx-jvm-1.13.8.jar', '.spike/sherpa/sherpa-onnx-native-lib-linux-x64-1.13.8.jar')
-    if (sherpa.every { it.exists() }) {
-        gametestImplementation(sherpa)
     }
 }
 

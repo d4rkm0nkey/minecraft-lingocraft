@@ -1,7 +1,7 @@
 package me.teajay.lingocraft.client.gui;
 
 import me.teajay.lingocraft.LingoCraft;
-import me.teajay.lingocraft.audio.ItemNameSpeaker;
+import me.teajay.lingocraft.speech.Speech;
 import me.teajay.lingocraft.core.config.LingoConfig;
 import me.teajay.lingocraft.core.data.LanguageData;
 import me.teajay.lingocraft.data.LanguageDownloads;
@@ -31,7 +31,9 @@ import java.util.concurrent.CompletableFuture;
 public class LanguageSetupScreen extends Screen {
     private static final int WIDTH = 310;
     private static final int MIC_SECONDS = 3;
-    private static final String SAMPLE_NAME = "block.minecraft.oak_log";
+    /** Read by "Listen" in the language chosen on the screen, before its translations are loaded. */
+    private static final java.util.Map<String, String> SAMPLES = java.util.Map.of("en_us", "the oak log", "de_de", "der Eichenstamm",
+            "fr_fr", "la bûche de chêne", "es_es", "el tronco de roble", "it_it", "il tronco di quercia");
 
     private final @Nullable Screen parent;
     private String nativeLanguage;
@@ -116,8 +118,8 @@ public class LanguageSetupScreen extends Screen {
         return LanguageData.find(targetLanguage, LanguageData.Kind.SPEECH_MODEL);
     }
 
-    private Optional<LanguageData> audioPack() {
-        return LanguageData.find(targetLanguage, LanguageData.Kind.AUDIO_PACK);
+    private Optional<LanguageData> voice() {
+        return LanguageData.find(targetLanguage, LanguageData.Kind.VOICE);
     }
 
     private void download() {
@@ -127,7 +129,7 @@ public class LanguageSetupScreen extends Screen {
 
     /** Plays a sample name in the learned language. */
     private void listen() {
-        ItemNameSpeaker.play(targetLanguage, SAMPLE_NAME);
+        Speech.say(targetLanguage, SAMPLES.getOrDefault(targetLanguage, ""));
     }
 
     private void startMicTest() {
@@ -180,12 +182,12 @@ public class LanguageSetupScreen extends Screen {
             audioStatus.setMessage(Component.empty());
         } else {
             speechStatus.setMessage(status("speech", speechModel()));
-            audioStatus.setMessage(status("audio", audioPack()));
+            audioStatus.setMessage(status("audio", voice()));
         }
         boolean missing = LanguageData.forLanguage(targetLanguage).stream()
                 .anyMatch(data -> !LanguageDownloads.isInstalled(data) && !running(data));
         downloadButton.active = !same && missing;
-        listenButton.active = audioPack().map(LanguageDownloads::isInstalled).orElse(false);
+        listenButton.active = Speech.available(targetLanguage);
         micButton.active = micTest == null;
         micStatus.setMessage(micMessage);
     }

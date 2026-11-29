@@ -36,6 +36,11 @@ public final class GeneratedSounds {
         return id;
     }
 
+    /** Forgets a generated sound, e.g. when it drops out of the speech cache. */
+    public static void remove(Identifier id) {
+        SOUNDS.remove(LingoCraft.id(FILE_PREFIX + id.getPath().substring(PREFIX.length()) + ".ogg"));
+    }
+
     /** The buffer for a sound file location, if it is a generated sound. */
     public static Optional<SoundBuffer> buffer(Identifier location) {
         Samples samples = SOUNDS.get(location);

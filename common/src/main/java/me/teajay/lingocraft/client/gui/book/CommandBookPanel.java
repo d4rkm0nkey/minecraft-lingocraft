@@ -1,8 +1,7 @@
 package me.teajay.lingocraft.client.gui.book;
 
 import me.teajay.lingocraft.LingoCraft;
-import me.teajay.lingocraft.audio.ItemNameSpeaker;
-import me.teajay.lingocraft.audio.NameAudio;
+import me.teajay.lingocraft.speech.Speech;
 import me.teajay.lingocraft.core.command.CommandLanguage;
 import me.teajay.lingocraft.core.config.LingoConfig;
 import me.teajay.lingocraft.lang.LingoLanguages;
@@ -206,9 +205,7 @@ public final class CommandBookPanel {
 
     private void listen() {
         String language = LingoCraft.config().targetLanguage;
-        String key = example.getItem().getDescriptionId();
-        // whole sentences come with the audio pack; without one, at least the name
-        ItemNameSpeaker.play(language, NameAudio.has(language, "take." + key) ? "take." + key : key);
+        Speech.say(language, sentence(language));
     }
 
     private void startPractice() {

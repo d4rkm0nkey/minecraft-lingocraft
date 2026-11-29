@@ -16,7 +16,7 @@
   "lingocraft.setup.speak": "Leggi ad alta voce gli oggetti",
   "lingocraft.setup.listen": "Ascolta",
   "lingocraft.setup.speech": "Riconoscimento vocale",
-  "lingocraft.setup.audio": "Nomi degli oggetti parlati",
+  "lingocraft.setup.audio": "Voce",
   "lingocraft.setup.status_installed": "%s: installato ✔",
   "lingocraft.setup.status_missing": "%s: non installato (%s)",
   "lingocraft.setup.status_downloading": "%s: download in corso… %s %%",

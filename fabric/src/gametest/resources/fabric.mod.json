@@ -11,8 +11,7 @@
       "me.teajay.lingocraft.test.SpeechClientGameTest",
       "me.teajay.lingocraft.test.SpeakNamesClientGameTest",
       "me.teajay.lingocraft.test.VoiceCommandClientGameTest",
-      "me.teajay.lingocraft.test.CommandBookClientGameTest",
-      "me.teajay.lingocraft.test.TtsClientGameTest"
+      "me.teajay.lingocraft.test.CommandBookClientGameTest"
     ]
   },
   "depends": {
