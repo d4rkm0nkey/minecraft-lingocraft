@@ -59,7 +59,7 @@ public class Compare {
         StringBuilder result = new StringBuilder();
         for (String[] sample : samples) {
             for (String variant : List.of("clean", "noisy")) {
-                byte[] pcm = Files.readAllBytes(spike.resolve("compare/" + language + "." + sample[0] + "." + variant + ".raw"));
+                byte[] pcm = padded(Files.readAllBytes(spike.resolve("compare/" + language + "." + sample[0] + "." + variant + ".raw")));
                 long start = System.nanoTime();
                 String heard;
                 if (whisper != null) {
@@ -103,5 +103,15 @@ public class Compare {
             }
         }
         Files.writeString(out, result);
+    }
+
+    /**
+     * 0.4 s of silence before and 0.8 s after, like a push-to-talk recording. The test sentences are cut tight;
+     * whisper.cpp returns nothing for input under about a second.
+     */
+    static byte[] padded(byte[] pcm) {
+        byte[] result = new byte[pcm.length + 2 * 16000 * 12 / 10];
+        System.arraycopy(pcm, 0, result, 2 * 16000 * 4 / 10, pcm.length);
+        return result;
     }
 }
