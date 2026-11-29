@@ -51,6 +51,116 @@ public final class Articles {
         };
     }
 
+    /**
+     * The name with the indefinite article: "ein polierter Diorit", "einen polierten Diorit", "uno smeraldo", "an oak
+     * door". Plurals get "some"/"des"/"dei" or nothing in German; mass nouns get a partitive ("du sable", "della
+     * sabbia") or nothing ("roten Sand", "arena").
+     *
+     * @param mass the item is a material without a countable form, see {@link Countability}
+     */
+    public static Optional<String> withIndefiniteArticle(String language, String gender, String name, Case grammaticalCase, boolean mass) {
+        if (name.isEmpty()) {
+            return Optional.empty();
+        }
+        return switch (language) {
+            case "de_de" -> germanIndefinite(gender, name, grammaticalCase, mass);
+            case "fr_fr" -> frenchIndefinite(gender, lowerFirst(name), mass);
+            case "es_es" -> spanishIndefinite(gender, lowerFirst(name), mass);
+            case "it_it" -> italianIndefinite(gender, lowerFirst(name), mass);
+            case "en_us" -> Optional.of(englishIndefinite(name, mass));
+            default -> Optional.empty();
+        };
+    }
+
+    /** Names already carry the strong adjective ending of the nominative ("Polierter Diorit"); only masculine accusative differs. */
+    private static Optional<String> germanIndefinite(String gender, String name, Case grammaticalCase, boolean mass) {
+        boolean accusative = grammaticalCase == Case.ACCUSATIVE;
+        String article = switch (gender) {
+            case "m" -> accusative ? "einen" : "ein";
+            case "f" -> "eine";
+            case "n" -> "ein";
+            case "p" -> "";
+            default -> null;
+        };
+        if (article == null) {
+            return Optional.empty();
+        }
+        List<String> words = new ArrayList<>(Arrays.asList(name.split(" ")));
+        int head = germanHead(words);
+        for (int i = 0; i < head; i++) {
+            String word = lowerFirst(words.get(i));
+            if (gender.equals("m") && accusative && word.endsWith("er") && word.length() > 3) {
+                word = word.substring(0, word.length() - 2) + "en";
+            }
+            words.set(i, word);
+        }
+        String object = String.join(" ", words);
+        return Optional.of(mass || article.isEmpty() ? object : article + " " + object);
+    }
+
+    private static Optional<String> frenchIndefinite(String gender, String name, boolean mass) {
+        boolean plural = gender.equals("p") || gender.equals("mp") || gender.equals("fp");
+        if (plural) {
+            return Optional.of("des " + name);
+        }
+        if (!gender.equals("m") && !gender.equals("f")) {
+            return Optional.empty();
+        }
+        if (mass) {
+            return Optional.of(elides(name) ? "de l'" + name : (gender.equals("m") ? "du " : "de la ") + name);
+        }
+        return Optional.of((gender.equals("m") ? "un " : "une ") + name);
+    }
+
+    private static Optional<String> spanishIndefinite(String gender, String name, boolean mass) {
+        if (mass) {
+            return Optional.of(name);
+        }
+        return switch (gender) {
+            case "m" -> Optional.of("un " + name);
+            case "f" -> Optional.of((ES_EL_FEMININE.contains(firstWord(name)) ? "un " : "una ") + name);
+            case "mp", "p" -> Optional.of("unos " + name);
+            case "fp" -> Optional.of("unas " + name);
+            default -> Optional.empty();
+        };
+    }
+
+    private static Optional<String> italianIndefinite(String gender, String name, boolean mass) {
+        String first = firstWord(name);
+        boolean vowel = !first.isEmpty() && "aeiou".indexOf(Character.toLowerCase(stripAccent(first.charAt(0)))) >= 0;
+        boolean impure = impureConsonant(first);
+        if (mass && (gender.equals("m") || gender.equals("f"))) {
+            if (vowel) {
+                return Optional.of("dell'" + name);
+            }
+            return Optional.of((gender.equals("f") ? "della " : impure ? "dello " : "del ") + name);
+        }
+        return switch (gender) {
+            case "m" -> Optional.of((impure ? "uno " : "un ") + name);
+            case "f" -> Optional.of(vowel ? "un'" + name : "una " + name);
+            case "mp", "p" -> Optional.of((vowel || impure ? "degli " : "dei ") + name);
+            case "fp" -> Optional.of("delle " + name);
+            default -> Optional.empty();
+        };
+    }
+
+    /** English names are title case ("Oak Door"); in a sentence they are lower case, except words like "TNT". */
+    private static String englishIndefinite(String name, boolean mass) {
+        List<String> words = new ArrayList<>();
+        for (String word : name.split(" ")) {
+            words.add(word.length() > 1 && word.equals(word.toUpperCase(Locale.ROOT)) ? word : word.toLowerCase(Locale.ROOT));
+        }
+        String object = String.join(" ", words);
+        String last = words.getLast();
+        if (mass) {
+            return object;
+        }
+        if (last.endsWith("s") && !last.endsWith("ss")) {
+            return "some " + object;
+        }
+        return ("aeiou".indexOf(object.charAt(0)) >= 0 ? "an " : "a ") + object;
+    }
+
     private static Optional<String> german(String gender, String name, Case grammaticalCase) {
         boolean accusative = grammaticalCase == Case.ACCUSATIVE;
         String article;
@@ -83,7 +193,7 @@ public final class Articles {
     }
 
     /** Index of the head noun: the last word before "des", "und" and the like ("Herz des Meeres" -> "Herz"). */
-    private static int germanHead(List<String> words) {
+    static int germanHead(List<String> words) {
         for (int i = 1; i < words.size(); i++) {
             if (DE_BREAKS.contains(words.get(i))) {
                 return i - 1;

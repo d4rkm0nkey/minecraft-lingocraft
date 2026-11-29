@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Builds the voice downloads of LingoCraft: the Piper voices converted by sherpa-onnx, with the eSpeak NG data cut
-# down to the dictionary of the voice's language (saves 17 MB per voice), as build/voices/lingocraft-voice-<language>-<version>.zip.
+# down to the dictionaries of the five supported languages (saves 15 MB per voice), as
+# build/voices/lingocraft-voice-<language>-<version>.zip.
+# Every voice keeps all five dictionaries: eSpeak is set up once per process with the data of the first voice loaded,
+# so after switching the learned language the next voice still reads from the first one's data.
 # The zips go to the GitHub release voices-<version>; their SHA-256 and size into LanguageData.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-VERSION=1
+VERSION=2
 OUT=build/voices
 WORK=.spike/voices-work
 mkdir -p $OUT $WORK
@@ -16,7 +19,7 @@ while read -r language voice dict license; do
   if [ ! -d $dir ]; then
     [ -f $WORK/$voice.tar.bz2 ] || curl -sSLf -o $WORK/$voice.tar.bz2 $B/$voice.tar.bz2
     rm -rf $WORK/$voice && tar xjf $WORK/$voice.tar.bz2 -C $WORK
-    find $WORK/$voice/espeak-ng-data -maxdepth 1 -name '*_dict' ! -name "${dict}_dict" -delete
+    find $WORK/$voice/espeak-ng-data -maxdepth 1 -name '*_dict' ! -name en_dict ! -name de_dict ! -name fr_dict ! -name es_dict ! -name it_dict -delete
     mv $WORK/$voice $dir
     cat > $dir/LICENSES.txt <<TXT
 LingoCraft voice $language, version $VERSION
@@ -24,8 +27,8 @@ LingoCraft voice $language, version $VERSION
 $(basename $dir/*.onnx): Piper voice converted by sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx), license: $license.
 See MODEL_CARD and https://huggingface.co/rhasspy/piper-voices.
 
-espeak-ng-data: eSpeak NG (https://github.com/espeak-ng/espeak-ng), GPL-3.0-or-later; only the dictionary for this
-language is included.
+espeak-ng-data: eSpeak NG (https://github.com/espeak-ng/espeak-ng), GPL-3.0-or-later; only the dictionaries of
+English, German, French, Spanish and Italian are included.
 TXT
     if [ $language = fr_fr ]; then
       echo "

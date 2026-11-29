@@ -15,6 +15,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Grammatical gender of the item names in the learned and the native language, from
  * {@code assets/lingocraft/genders/<language>.json}. Resource packs can add or fix entries; later packs win.
@@ -49,6 +51,11 @@ public final class Genders {
 
     static void clear() {
         byLanguage = Map.of();
+    }
+
+    /** The gender code of an item name, or null if unknown; English has none. */
+    public static @Nullable String gender(String language, String key) {
+        return byLanguage.getOrDefault(language, Map.of()).get(key);
     }
 
     /**

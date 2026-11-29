@@ -47,7 +47,7 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
             CommandBookPanel panel = new CommandBookPanel(minecraft);
             int x = InventoryBook.panelX(width);
             int y = (height - CommandBookPanel.HEIGHT) / 2;
-            panel.build(x, y, this::addRenderableWidget);
+            panel.build(x, y, this::addRenderableWidget, InventoryBook::requestRebuild);
             InventoryBook.setPanel(panel, x, y);
         }
         addRenderableWidget(new BookButton(leftPos + 126, height / 2 - 22, this::lingocraft$toggleCommandBook));

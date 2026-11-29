@@ -11,7 +11,7 @@ Ziel: Minecraft wird zum Sprachlern-Werkzeug. Items heißen in der Lernsprache, 
 | Seite | Nur Client. Läuft auf Vanilla-Servern. |
 | Modus | Nur Itemnamen (`item.*`, `block.*`) in der Lernsprache, der Rest der Oberfläche bleibt in der eigenen Sprache |
 | Sprachen | de, en, fr, es, it – jede Sprache kann eigene Sprache oder Lernsprache sein |
-| TTS | Vorab erzeugte Audio-Packs (Piper, Build-Skript), Download beim Onboarding |
+| TTS | Seit 0.2: Piper-Stimmen über sherpa-onnx 1.13.8 zur Laufzeit (siehe [tts-spike.md](tts-spike.md)), Download der Stimme beim Onboarding. Lizenz deshalb GPL-3.0-or-later. Bis 0.1: vorab erzeugte Audio-Packs |
 | STT | Vosk, offline, freie Erkennung + unscharfer Abgleich (`CommandMatcher`). Grammatik scheidet aus, siehe [phase-0-spike.md](phase-0-spike.md) |
 | Sätze lernen | **Befehlsbuch** im Inventar, funktioniert wie das Rezeptbuch, kein Item. Siehe [command-book.md](command-book.md) |
 

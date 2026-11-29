@@ -80,6 +80,14 @@ Die Vanilla-Sprachdateien kennen kein Genus. Für korrekte Sätze in de, fr, es 
 - Taste `B` öffnet das Inventar mit Buch; im Kreativmodus und bei zu schmalem Fenster öffnet das Buch als eigener Screen (`CommandBookScreen`).
 - Abweichungen vom Entwurf: keine Liste und keine Reiter, solange es nur *take* gibt; keine Überschrift, damit Beispiel und Übersetzung Platz haben; der Grammatik-Hinweis steht nur in der Lernsprache.
 
+## Satzvorlagen und Vorlesen (0.2)
+
+- Vier Vorlagen (`SentenceTemplates`, Kern): *take* („nimm den Eichenstamm“, auch Sprachbefehl), *look* („Sieh, dort ist eine Eichentür.“), *see* („Ich sehe eine blaue Wolle.“), *give* („Gib mir einen Smaragd.“), in allen fünf Sprachen. Wechsel mit ‹ › neben der Vorlage.
+- Unbestimmter Artikel mit Fall und Adjektivendung (`Articles.withIndefiniteArticle`): „ein polierter Diorit“/„einen polierten Diorit“, „uno smeraldo“, „un'ascia“, „un hacha“, Plural („dort sind Eichenholzbretter“, „ci sono dei mattoni“).
+- Stoffnamen (`Countability`, nach dem Kopfwort): kein zählbarer Artikel, sondern nichts oder Teilungsartikel: „Ich sehe roten Sand“, „vedo della sabbia“, „je vois du sable“.
+- Jede Zeile in der Lernsprache ist anklickbar und wird vorgelesen (`Speech`, sherpa-onnx); Zeichen wie „=“ oder Klammern werden vorher entfernt (`SpeakableText`).
+- Üben vergleicht mit dem Satz der gewählten Vorlage.
+
 ## Später
 
 - Weitere Befehle (*drop*, *eat*, *equip*, *craft*) schalten sich nach und nach frei, z. B. per Advancement („Nutze *take* 10-mal“). Gesperrte Befehle stehen grau in der Liste.

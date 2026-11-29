@@ -23,7 +23,7 @@ public record LanguageData(String language, Kind kind, String id, URI url, Strin
     }
 
     /** Where the voices are published, as GitHub release assets. */
-    static final String VOICE_BASE = "https://github.com/d4rkm0nkey/minecraft-lingocraft/releases/download/voices-1/";
+    static final String VOICE_BASE = "https://github.com/d4rkm0nkey/minecraft-lingocraft/releases/download/voices-2/";
 
     private static final List<LanguageData> ALL = List.of(
             vosk("en_us", "vosk-model-small-en-us-0.15", "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498", 41_205_931),
@@ -32,14 +32,14 @@ public record LanguageData(String language, Kind kind, String id, URI url, Strin
             vosk("es_es", "vosk-model-small-es-0.42", "09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f", 39_817_833),
             vosk("it_it", "vosk-model-small-it-0.22", "9ec65e75861d1c6c2e457cccd932705340dcdf233f5b239f00733b4de0bf3267", 49_665_141),
             // built by tools/voices/build.sh, published as release assets
-            voice("en_us", "93c3d825bdf8cd4a2d6ee09d64fed67b85d61bbb029254a62ffbcba3b8b7aea6", 58_938_185),
-            voice("de_de", "f42855f3d62598ec508caf63ad47d5518cb92d2e15312381403ceecb37f431b7", 58_861_450),
-            voice("fr_fr", "7bd6d7ef60d8bf9c617e8db23e8d9506bffd286dba87827a70212b91ab444b18", 58_857_060),
-            voice("es_es", "f7825005018fa9e03469c8e1e8b629a839478b657b4bc6808e423464dd1b37fd", 58_813_289),
-            voice("it_it", "c0f800bdcae205cddcb42ef7e42fc15b5c8b6d71d66e1b474b62d514edc61a99", 58_895_382));
+            voice("en_us", "c203852a7307e6ab1eef94761f08197f1a95fd48a8f1f2434b4340b4bef8975a", 59_123_824),
+            voice("de_de", "a6b84e0179df0e2cd2de65f068747a6aa553dd09d82070dde3c9b70b8bd77173", 59_117_188),
+            voice("fr_fr", "f4b0b5b592bfc3f8e39700c6a92afe64a90b62f88af042e285e6663ad010849d", 59_116_331),
+            voice("es_es", "e6be4aa4a258e5c3199e49537cb419f42a21f894286d97e2b6ad26c053e2f202", 59_082_436),
+            voice("it_it", "c48b73662b8890501b2e50e6ea75263dfbef78b24c56cee61760686c9cb92784", 59_092_739));
 
     private static LanguageData voice(String language, String sha256, long size) {
-        String id = "lingocraft-voice-" + language + "-1";
+        String id = "lingocraft-voice-" + language + "-2";
         return new LanguageData(language, Kind.VOICE, id, URI.create(VOICE_BASE + id + ".zip"), sha256, size);
     }
 

@@ -49,5 +49,17 @@
   "lingocraft.book.previous": "◀",
   "lingocraft.book.next": "▶",
   "lingocraft.book.previous_tooltip": "Objet d'exemple précédent",
-  "lingocraft.book.next_tooltip": "Objet d'exemple suivant"
+  "lingocraft.book.next_tooltip": "Objet d'exemple suivant",
+  "lingocraft.command.look.template": "Regarde, il y a un <objet>.",
+  "lingocraft.command.look.explanation": "Montrer quelque chose à quelqu'un.",
+  "lingocraft.command.look.grammar": "il y a + un/une/des; matière: du/de la",
+  "lingocraft.command.see.template": "Je vois un <objet>.",
+  "lingocraft.command.see.explanation": "Dire ce que tu vois.",
+  "lingocraft.command.see.grammar": "voir: je vois, tu vois, il voit",
+  "lingocraft.command.give.template": "Donne-moi un <objet>.",
+  "lingocraft.command.give.explanation": "Demander quelque chose à quelqu'un.",
+  "lingocraft.command.give.grammar": "donne-moi: impératif de donner + moi",
+  "lingocraft.book.click_to_listen": "Clique pour écouter",
+  "lingocraft.book.previous_template": "Phrase précédente",
+  "lingocraft.book.next_template": "Phrase suivante"
 }

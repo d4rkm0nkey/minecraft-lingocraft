@@ -13,6 +13,8 @@ import org.jspecify.annotations.Nullable;
 public class CommandBookScreen extends Screen {
     private final @Nullable Screen parent;
     private @Nullable CommandBookPanel panel;
+    /** Widgets must not change while a click is handled, so a new template is built on the next tick. */
+    private boolean rebuildRequested;
 
     public CommandBookScreen(@Nullable Screen parent) {
         super(Component.translatable("lingocraft.book.title"));
@@ -27,13 +29,17 @@ public class CommandBookScreen extends Screen {
         panel = new CommandBookPanel(minecraft);
         int x = (width - CommandBookPanel.WIDTH) / 2;
         int y = Math.max(4, (height - CommandBookPanel.HEIGHT - 26) / 2);
-        panel.build(x, y, this::addRenderableWidget);
+        panel.build(x, y, this::addRenderableWidget, () -> rebuildRequested = true);
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
                 .bounds(x, y + CommandBookPanel.HEIGHT + 4, CommandBookPanel.WIDTH, 20).build());
     }
 
     @Override
     public void tick() {
+        if (rebuildRequested) {
+            rebuildRequested = false;
+            rebuildWidgets();
+        }
         if (panel != null) {
             panel.tick();
         }

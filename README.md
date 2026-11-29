@@ -27,7 +27,7 @@ LingoCraft downloads data, never code, into `.minecraft/lingocraft/data/`:
 | What | Size | From |
 |---|---|---|
 | Speech recognition model ([Vosk](https://alphacephei.com/vosk/models), small model of the language) | 40–50 MB | alphacephei.com |
-| Voice for the language (Piper voice for [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), with eSpeak NG data) | about 59 MB | [GitHub releases of this repository](https://github.com/d4rkm0nkey/minecraft-lingocraft/releases/tag/voices-1) |
+| Voice for the language (Piper voice for [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), with eSpeak NG data) | about 59 MB | [GitHub releases of this repository](https://github.com/d4rkm0nkey/minecraft-lingocraft/releases/tag/voices-2) |
 
 Every download is checked against a SHA-256 checksum. Speech recognition runs offline on your computer; nothing you say leaves it. The microphone is only on while you hold the push-to-talk key or practise in the book.
 

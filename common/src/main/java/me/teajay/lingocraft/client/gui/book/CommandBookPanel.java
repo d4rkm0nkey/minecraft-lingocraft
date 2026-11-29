@@ -1,10 +1,12 @@
 package me.teajay.lingocraft.client.gui.book;
 
 import me.teajay.lingocraft.LingoCraft;
-import me.teajay.lingocraft.speech.Speech;
-import me.teajay.lingocraft.core.command.CommandLanguage;
+import me.teajay.lingocraft.core.command.TextNormalizer;
 import me.teajay.lingocraft.core.config.LingoConfig;
+import me.teajay.lingocraft.core.grammar.SentenceTemplates;
+import me.teajay.lingocraft.lang.Genders;
 import me.teajay.lingocraft.lang.LingoLanguages;
+import me.teajay.lingocraft.speech.Speech;
 import me.teajay.lingocraft.voice.Recorder;
 import me.teajay.lingocraft.voice.VoiceCommands;
 import me.teajay.lingocraft.voice.VoiceLog;
@@ -15,12 +17,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.locale.Language;
-import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,24 +37,30 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
- * The content of the command book: the "take" command with template, explanation and grammar in the learned and the
- * native language, an example sentence with an item, "Listen" and "Practice". Lays itself out in a rectangle and hands
- * its widgets to the screen, so the inventory and the stand-alone {@link CommandBookScreen} share it.
+ * The content of the command book: a sentence template ("take", "look", "see", "give") with its explanation and
+ * grammar in the learned and the native language, and an example sentence with an item. Every line in the learned
+ * language is read aloud when clicked; "Listen" reads the example, "Practice" compares a recording with it.
+ * ‹ › switch the template, ◀ ▶ the item.
+ * <p>
+ * Lays itself out in a rectangle and hands its widgets to the screen, so the inventory and the stand-alone
+ * {@link CommandBookScreen} share it.
  */
 public final class CommandBookPanel {
     public static final int WIDTH = 147;
     public static final int HEIGHT = 166;
     private static final int PADDING = 5;
     private static final int PRACTICE_TICKS = 60;
-    private static final String COMMAND = "take";
+    private static final int SMALL_ARROW = 12;
 
     /** All items in a fixed random order, for creative and an empty inventory. */
     private static @Nullable List<Item> allItems;
 
-    /** The example item survives reopening the inventory. */
+    /** The example item and the template survive reopening the inventory. */
     private static ItemStack example = new ItemStack(Items.OAK_LOG);
+    private static int templateIndex;
 
     private final Minecraft minecraft;
     private final Font font;
@@ -64,17 +73,25 @@ public final class CommandBookPanel {
     private @Nullable Button practiceButton;
     private @Nullable Recorder recorder;
     private int recordingTicks;
+    /** Rebuilds the screen's widgets, e.g. after switching the template. */
+    private Runnable rebuild = () -> { };
 
     public CommandBookPanel(Minecraft minecraft) {
         this.minecraft = minecraft;
         this.font = minecraft.font;
-        if (example.isEmpty() && minecraft.player != null) {
-            example = new ItemStack(Items.OAK_LOG);
-        }
     }
 
-    /** Creates the widgets inside the rectangle; the first one is the background. */
-    public void build(int x, int y, Consumer<AbstractWidget> add) {
+    private static SentenceTemplates.Template template() {
+        return SentenceTemplates.ALL.get(Math.floorMod(templateIndex, SentenceTemplates.ALL.size()));
+    }
+
+    /**
+     * Creates the widgets inside the rectangle; the first one is the background.
+     *
+     * @param rebuild rebuilds all widgets of the screen, called when the template changes
+     */
+    public void build(int x, int y, Consumer<AbstractWidget> add, Runnable rebuild) {
+        this.rebuild = rebuild;
         add.accept(new Background(x, y));
         int width = WIDTH - 2 * PADDING;
         int left = x + PADDING;
@@ -87,13 +104,26 @@ public final class CommandBookPanel {
             return;
         }
 
-        add.accept(text(left, cursor, width, 1, Component.literal(target.getOrDefault(key("template"))).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
-        add.accept(text(left, cursor, width, 1, Component.literal(own.getOrDefault(key("template"))).withStyle(ChatFormatting.GRAY)));
+        // ‹ template in both languages ›
+        int templateTop = cursor.y;
+        int inner = width - 2 * (SMALL_ARROW + 2);
+        int textLeft = left + SMALL_ARROW + 2;
+        speakable(add, text(textLeft, cursor, inner, 2, Component.literal(target.getOrDefault(key("template"))).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)),
+                () -> target.getOrDefault(key("template")));
+        add.accept(text(textLeft, cursor, inner, 2, Component.literal(own.getOrDefault(key("template"))).withStyle(ChatFormatting.GRAY)));
+        int arrowY = templateTop + Math.max(0, (cursor.y - templateTop - SMALL_ARROW) / 2);
+        add.accept(Button.builder(Component.literal("‹"), button -> switchTemplate(-1)).bounds(left, arrowY, SMALL_ARROW, SMALL_ARROW)
+                .tooltip(Tooltip.create(Component.translatable("lingocraft.book.previous_template"))).build());
+        add.accept(Button.builder(Component.literal("›"), button -> switchTemplate(1)).bounds(left + width - SMALL_ARROW, arrowY, SMALL_ARROW, SMALL_ARROW)
+                .tooltip(Tooltip.create(Component.translatable("lingocraft.book.next_template"))).build());
         cursor.gap(3);
-        add.accept(text(left, cursor, width, 2, Component.literal(target.getOrDefault(key("explanation"))).withStyle(ChatFormatting.WHITE)));
+
+        speakable(add, text(left, cursor, width, 2, Component.literal(target.getOrDefault(key("explanation"))).withStyle(ChatFormatting.WHITE)),
+                () -> target.getOrDefault(key("explanation")));
         add.accept(text(left, cursor, width, 2, Component.literal(own.getOrDefault(key("explanation"))).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
         cursor.gap(2);
-        add.accept(text(left, cursor, width, 2, Component.literal(target.getOrDefault(key("grammar"))).withStyle(ChatFormatting.AQUA)));
+        speakable(add, text(left, cursor, width, 2, Component.literal(target.getOrDefault(key("grammar"))).withStyle(ChatFormatting.AQUA)),
+                () -> target.getOrDefault(key("grammar")));
         cursor.gap(3);
 
         int exampleY = cursor.y;
@@ -101,12 +131,15 @@ public final class CommandBookPanel {
         add.accept(exampleIcon);
         Cursor exampleCursor = new Cursor(exampleY);
         exampleTarget = text(left + 20, exampleCursor, width - 20, 2, Component.empty());
-        exampleNative = text(left + 20, exampleCursor, width - 20, 1, Component.empty());
+        exampleNative = text(left + 20, exampleCursor, width - 20, 2, Component.empty());
         add.accept(exampleTarget);
         add.accept(exampleNative);
 
         int buttonY = y + HEIGHT - PADDING - 20 - 20;
         exampleBottom = buttonY - 2;
+        // the example area is clickable as a whole, it changes with the item
+        add.accept(new SpeakArea(left, exampleY, width, Math.max(16, exampleBottom - exampleY), this::exampleSentence));
+
         // ◀ Listen Practice ▶
         int arrow = 16;
         int gap = 2;
@@ -124,6 +157,24 @@ public final class CommandBookPanel {
                 .setMaxWidth(width).setMaxRows(2);
         add.accept(result);
         updateExample();
+    }
+
+    /** Makes a text line in the learned language clickable: it is read aloud. */
+    private void speakable(Consumer<AbstractWidget> add, MultiLineTextWidget line, Supplier<String> text) {
+        add.accept(line);
+        add.accept(new SpeakArea(line.getX(), line.getY(), line.getWidth(), line.getHeight(), text));
+    }
+
+    /** Switches to the next or previous sentence template. */
+    public void switchTemplate(int direction) {
+        close();
+        templateIndex = Math.floorMod(templateIndex + direction, SentenceTemplates.ALL.size());
+        rebuild.run();
+    }
+
+    /** The id of the selected template; for tests. */
+    public String templateId() {
+        return template().id();
     }
 
     /**
@@ -190,22 +241,24 @@ public final class CommandBookPanel {
         // the learned sentence may take two lines; the native one follows it, or is left out if there is no room
         int nativeY = exampleTarget.getY() + exampleTarget.getHeight();
         exampleNative.setY(nativeY);
-        exampleNative.visible = nativeY + font.lineHeight <= exampleBottom;
+        exampleNative.visible = nativeY + exampleNative.getHeight() <= exampleBottom;
     }
 
-    /** "toma el tronco de roble" in the given language. */
+    /** The example sentence in the learned language; for tests. */
+    public String exampleSentence() {
+        return sentence(LingoCraft.config().targetLanguage);
+    }
+
+    /** "Vedo una lana blu." in the given language. */
     private String sentence(String language) {
         Language names = language.equals(LingoCraft.config().targetLanguage) ? LingoLanguages.targetLanguage() : LingoLanguages.nativeLanguage();
         String key = example.getItem().getDescriptionId();
         String name = names == null ? key : names.getOrDefault(key);
-        return CommandLanguage.of(LingoConfig.shortCode(language))
-                .map(commands -> VoiceCommands.takeSentence(language, commands, key, name))
-                .orElse(name);
+        return SentenceTemplates.sentence(template(), language, Genders.gender(language, key), name).orElse(name);
     }
 
     private void listen() {
-        String language = LingoCraft.config().targetLanguage;
-        Speech.say(language, sentence(language));
+        Speech.say(LingoCraft.config().targetLanguage, exampleSentence());
     }
 
     private void startPractice() {
@@ -236,14 +289,13 @@ public final class CommandBookPanel {
 
     /** Compares a recording with the example sentence. Public for the game tests. */
     public void check(byte[] pcm) {
-        String expected = sentence(LingoCraft.config().targetLanguage);
+        String expected = exampleSentence();
         String expectedKey = example.getItem().getDescriptionId();
         VoiceCommands.recognize(minecraft, pcm).whenComplete((heard, error) -> {
             if (practiceButton != null) {
                 practiceButton.active = true;
             }
-            boolean correct = heard != null && me.teajay.lingocraft.core.command.TextNormalizer.letters(heard)
-                    .equals(me.teajay.lingocraft.core.command.TextNormalizer.letters(expected));
+            boolean correct = heard != null && TextNormalizer.letters(heard).equals(TextNormalizer.letters(expected));
             if (error == null && heard != null) {
                 VoiceLog.practice(LingoCraft.config().targetLanguage, pcm, heard, expectedKey, correct);
             }
@@ -277,7 +329,7 @@ public final class CommandBookPanel {
     }
 
     private static String key(String part) {
-        return "lingocraft.command." + COMMAND + "." + part;
+        return "lingocraft.command." + template().id() + "." + part;
     }
 
     private MultiLineTextWidget text(int x, Cursor cursor, int width, int maxRows, Component message) {
@@ -313,6 +365,34 @@ public final class CommandBookPanel {
 
         @Override
         protected void updateWidgetNarration(NarrationElementOutput output) {
+        }
+    }
+
+    /** A clickable area over text in the learned language: lights up on hover and reads the text aloud on click. */
+    private static final class SpeakArea extends AbstractWidget {
+        private final Supplier<String> text;
+
+        SpeakArea(int x, int y, int width, int height, Supplier<String> text) {
+            super(x, y, width, height, Component.translatable("lingocraft.book.click_to_listen"));
+            this.text = text;
+            setTooltip(Tooltip.create(Component.translatable("lingocraft.book.click_to_listen")));
+        }
+
+        @Override
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            Speech.say(LingoCraft.config().targetLanguage, text.get());
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+            if (isHovered()) {
+                graphics.fill(getX() - 1, getY() - 1, getX() + width + 1, getY() + height + 1, 0x30FFFFFF);
+            }
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
         }
     }
 

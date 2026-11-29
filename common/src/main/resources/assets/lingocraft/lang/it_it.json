@@ -49,5 +49,17 @@
   "lingocraft.book.previous": "◀",
   "lingocraft.book.next": "▶",
   "lingocraft.book.previous_tooltip": "Oggetto d'esempio precedente",
-  "lingocraft.book.next_tooltip": "Oggetto d'esempio successivo"
+  "lingocraft.book.next_tooltip": "Oggetto d'esempio successivo",
+  "lingocraft.command.look.template": "Guarda, c'è un <oggetto>.",
+  "lingocraft.command.look.explanation": "Indicare qualcosa a qualcuno.",
+  "lingocraft.command.look.grammar": "c'è + un/uno/una/un'; plurale: ci sono dei",
+  "lingocraft.command.see.template": "Vedo un <oggetto>.",
+  "lingocraft.command.see.explanation": "Dire cosa vedi.",
+  "lingocraft.command.see.grammar": "vedere: vedo, vedi, vede",
+  "lingocraft.command.give.template": "Dammi un <oggetto>.",
+  "lingocraft.command.give.explanation": "Chiedere qualcosa a qualcuno.",
+  "lingocraft.command.give.grammar": "dammi: da', imperativo di dare, + mi",
+  "lingocraft.book.click_to_listen": "Clicca per ascoltare",
+  "lingocraft.book.previous_template": "Frase precedente",
+  "lingocraft.book.next_template": "Frase successiva"
 }

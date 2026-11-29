@@ -49,5 +49,17 @@
   "lingocraft.book.previous": "◀",
   "lingocraft.book.next": "▶",
   "lingocraft.book.previous_tooltip": "Previous example item",
-  "lingocraft.book.next_tooltip": "Next example item"
+  "lingocraft.book.next_tooltip": "Next example item",
+  "lingocraft.command.look.template": "Look, there is a <item>.",
+  "lingocraft.command.look.explanation": "Point something out to someone.",
+  "lingocraft.command.look.grammar": "there is + a/an; there are + some",
+  "lingocraft.command.see.template": "I see a <item>.",
+  "lingocraft.command.see.explanation": "Say what you see.",
+  "lingocraft.command.see.grammar": "to see: I see, you see, he sees",
+  "lingocraft.command.give.template": "Give me a <item>.",
+  "lingocraft.command.give.explanation": "Ask someone for something.",
+  "lingocraft.command.give.grammar": "give me: imperative of to give + me",
+  "lingocraft.book.click_to_listen": "Click to listen",
+  "lingocraft.book.previous_template": "Previous sentence",
+  "lingocraft.book.next_template": "Next sentence"
 }

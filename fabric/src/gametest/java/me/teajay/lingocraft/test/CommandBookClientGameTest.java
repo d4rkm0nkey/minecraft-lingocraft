@@ -32,10 +32,16 @@ public class CommandBookClientGameTest implements FabricClientGameTest {
         String spikeDir = System.getenv("LINGOCRAFT_SPIKE_DIR");
         LanguageData model = LanguageData.find("es_es", LanguageData.Kind.SPEECH_MODEL).orElseThrow();
         Path installed = LanguageDownloads.store().directory(model);
+        LanguageData voice = LanguageData.find("es_es", LanguageData.Kind.VOICE).orElseThrow();
+        Path voiceInstalled = LanguageDownloads.store().directory(voice);
+        Path voiceSource = spikeDir == null ? null : Path.of(spikeDir, "voices-work", voice.id());
         try {
             if (spikeDir != null && !Files.exists(installed)) {
                 Files.createDirectories(installed.getParent());
                 Files.createSymbolicLink(installed, Path.of(spikeDir, "models", model.id()).toAbsolutePath());
+            }
+            if (voiceSource != null && Files.isDirectory(voiceSource) && !Files.exists(voiceInstalled)) {
+                Files.createSymbolicLink(voiceInstalled, voiceSource.toAbsolutePath());
             }
             context.runOnClient(client -> {
                 LingoConfig config = new LingoConfig("de_de", "es_es");
@@ -56,6 +62,25 @@ public class CommandBookClientGameTest implements FabricClientGameTest {
                 context.waitFor(client -> InventoryBook.panel() != null, 20);
                 context.waitTicks(5);
                 context.takeScreenshot("lingocraft-command-book");
+
+                // the templates: take, look, see, give; the sentence follows the template
+                for (String expected : new String[]{"Mira, hay ", "Veo ", "Dame ", "toma "}) {
+                    context.runOnClient(client -> InventoryBook.panel().switchTemplate(1));
+                    context.waitTicks(2);
+                    String sentence = context.computeOnClient(client -> InventoryBook.panel().exampleSentence());
+                    if (!sentence.startsWith(expected)) {
+                        throw new AssertionError("Expected a sentence starting with '" + expected + "', got '" + sentence + "'");
+                    }
+                    if (expected.equals("Veo ")) {
+                        context.takeScreenshot("lingocraft-command-book-see");
+                    }
+                }
+
+                // "Listen" speaks the example with the Spanish voice
+                if (Files.exists(voiceInstalled)) {
+                    context.clickScreenButton("lingocraft.book.listen");
+                    context.waitFor(client -> me.teajay.lingocraft.audio.ItemNameSpeaker.isSpeaking(), RECOGNITION_TICKS);
+                }
 
                 // ▶ switches the example to the next item of the inventory
                 String before = context.computeOnClient(client -> InventoryBook.panel().exampleKey());
@@ -128,6 +153,9 @@ public class CommandBookClientGameTest implements FabricClientGameTest {
             throw new AssertionError("Command book test failed", e);
         } finally {
             try {
+                if (Files.isSymbolicLink(voiceInstalled)) {
+                    Files.delete(voiceInstalled);
+                }
                 if (Files.isSymbolicLink(installed)) {
                     Files.delete(installed);
                 }

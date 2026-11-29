@@ -36,6 +36,8 @@ public final class Speech {
     private static final float LENGTH_SCALE = 1.3f;
     private static final int THREADS = 2;
     private static final int CACHE_SIZE = 200;
+    /** Shared eSpeak data of the voices, version 2 has the dictionaries of all five languages. */
+    private static final String ESPEAK_DATA = "espeak-ng-data-2";
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "LingoCraft Voice");
@@ -97,6 +99,44 @@ public final class Speech {
         }, EXECUTOR);
     }
 
+    /**
+     * eSpeak is set up once per process, with the data directory of the first voice loaded, and keeps using it for
+     * every later voice. So all voices share one copy next to them (every voice ships the dictionaries of all five
+     * languages); it stays even if the voice it came from is removed.
+     */
+    private static Path sharedEspeakData(Path voice) throws IOException {
+        Path shared = voice.getParent().resolve(ESPEAK_DATA);
+        if (Files.isDirectory(shared)) {
+            return shared;
+        }
+        Path temp = voice.getParent().resolve(".tmp-" + ESPEAK_DATA);
+        deleteRecursively(temp);
+        Path source = voice.resolve("espeak-ng-data");
+        try (Stream<Path> files = Files.walk(source)) {
+            for (Path file : files.toList()) {
+                Path target = temp.resolve(source.relativize(file).toString());
+                if (Files.isDirectory(file)) {
+                    Files.createDirectories(target);
+                } else {
+                    Files.copy(file, target);
+                }
+            }
+        }
+        Files.move(temp, shared);
+        return shared;
+    }
+
+    private static void deleteRecursively(Path dir) throws IOException {
+        if (!Files.exists(dir)) {
+            return;
+        }
+        try (Stream<Path> files = Files.walk(dir)) {
+            for (Path file : files.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                Files.delete(file);
+            }
+        }
+    }
+
     private static Optional<Path> voice(String language) {
         return LanguageData.find(language, LanguageData.Kind.VOICE).flatMap(LanguageDownloads::installed);
     }
@@ -119,7 +159,7 @@ public final class Speech {
                             .setVits(OfflineTtsVitsModelConfig.builder()
                                     .setModel(model.toString())
                                     .setTokens(voice.resolve("tokens.txt").toString())
-                                    .setDataDir(voice.resolve("espeak-ng-data").toString())
+                                    .setDataDir(sharedEspeakData(voice).toString())
                                     .setLengthScale(LENGTH_SCALE)
                                     .build())
                             .setNumThreads(THREADS)

@@ -49,5 +49,17 @@
   "lingocraft.book.previous": "◀",
   "lingocraft.book.next": "▶",
   "lingocraft.book.previous_tooltip": "Vorheriges Beispiel-Item",
-  "lingocraft.book.next_tooltip": "Nächstes Beispiel-Item"
+  "lingocraft.book.next_tooltip": "Nächstes Beispiel-Item",
+  "lingocraft.command.look.template": "Sieh, dort ist ein <Item>.",
+  "lingocraft.command.look.explanation": "Jemanden auf etwas hinweisen.",
+  "lingocraft.command.look.grammar": "dort ist + ein/eine/ein; Mehrzahl: dort sind",
+  "lingocraft.command.see.template": "Ich sehe einen <Item>.",
+  "lingocraft.command.see.explanation": "Sagen, was du siehst.",
+  "lingocraft.command.see.grammar": "sehen: ich sehe, du siehst; Akkusativ: einen/eine/ein",
+  "lingocraft.command.give.template": "Gib mir einen <Item>.",
+  "lingocraft.command.give.explanation": "Jemanden um etwas bitten.",
+  "lingocraft.command.give.grammar": "gib: Imperativ von geben; mir: Dativ",
+  "lingocraft.book.click_to_listen": "Klicken zum Anhören",
+  "lingocraft.book.previous_template": "Vorheriger Satz",
+  "lingocraft.book.next_template": "Nächster Satz"
 }

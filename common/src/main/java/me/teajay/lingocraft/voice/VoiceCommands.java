@@ -6,7 +6,7 @@ import me.teajay.lingocraft.core.command.CommandLanguage;
 import me.teajay.lingocraft.core.command.CommandMatcher;
 import me.teajay.lingocraft.core.config.LingoConfig;
 import me.teajay.lingocraft.core.data.LanguageData;
-import me.teajay.lingocraft.core.grammar.Articles;
+import me.teajay.lingocraft.core.grammar.SentenceTemplates;
 import me.teajay.lingocraft.data.LanguageDownloads;
 import me.teajay.lingocraft.lang.Genders;
 import me.teajay.lingocraft.speech.SpeechRecognizer;
@@ -185,13 +185,12 @@ public final class VoiceCommands {
 
     /** The sentence as the command book teaches it: "toma el tronco de roble". */
     static String correctSentence(CommandLanguage commands, Candidate item) {
-        return takeSentence(LingoCraft.config().targetLanguage, commands, item.key(), item.name());
+        return takeSentence(LingoCraft.config().targetLanguage, item.key(), item.name());
     }
 
-    /** "nimm den Eichenstamm"; without known gender "nimm Eichenstamm". */
-    public static String takeSentence(String language, CommandLanguage commands, String key, String name) {
-        String object = Genders.withArticle(language, key, name, Articles.Case.ACCUSATIVE).orElse(name);
-        return commands.takeVerbs().getFirst() + " " + object;
+    /** "nimm den Eichenstamm" as the command book teaches it; without known gender "nimm Eichenstamm". */
+    public static String takeSentence(String language, String key, String name) {
+        return SentenceTemplates.sentence(SentenceTemplates.TAKE, language, Genders.gender(language, key), name).orElse(name);
     }
 
     /** Items in the inventory, hotbar first; equal names keep their first slot. */
