@@ -40,11 +40,17 @@ public abstract class AbstractRecipeBookScreenMixin<T extends RecipeBookMenu> ex
         }
     }
 
-    @Inject(method = "slotClicked", at = @At("HEAD"))
+    /**
+     * While the command book is open, a plain left click on an item makes it the example instead of picking it up.
+     * Shift clicks, right clicks and clicks with an item on the cursor work as usual.
+     */
+    @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
     private void lingocraft$useAsExample(@Nullable Slot slot, int slotId, int buttonNum, ContainerInput input, CallbackInfo ci) {
         CommandBookPanel panel = InventoryBook.panel();
-        if (panel != null && (Object) this instanceof InventoryScreen && slot != null && slot.hasItem()) {
+        if (panel != null && (Object) this instanceof InventoryScreen && slot != null && slot.hasItem()
+                && input == ContainerInput.PICKUP && buttonNum == 0 && menu.getCarried().isEmpty()) {
             panel.setExample(slot.getItem());
+            ci.cancel();
         }
     }
 

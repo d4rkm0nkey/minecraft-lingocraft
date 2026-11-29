@@ -47,6 +47,7 @@ public class CommandBookClientGameTest implements FabricClientGameTest {
             try (TestSingleplayerContext world = context.worldBuilder().create()) {
                 world.getServer().runCommand("gamemode survival @a");
                 world.getServer().runCommand("give @a minecraft:oak_log 8");
+                world.getServer().runCommand("give @a minecraft:torch 16");
                 context.waitTicks(10);
                 context.getInput().pressKey(options -> options.keyInventory);
                 context.waitForScreen(InventoryScreen.class);
@@ -55,6 +56,35 @@ public class CommandBookClientGameTest implements FabricClientGameTest {
                 context.waitFor(client -> InventoryBook.panel() != null, 20);
                 context.waitTicks(5);
                 context.takeScreenshot("lingocraft-command-book");
+
+                // ▶ switches the example to the next item of the inventory
+                String before = context.computeOnClient(client -> InventoryBook.panel().exampleKey());
+                context.clickScreenButton("lingocraft.book.next");
+                context.waitTicks(2);
+                String after = context.computeOnClient(client -> InventoryBook.panel().exampleKey());
+                if (after.equals(before) || !(after.equals("block.minecraft.oak_log") || after.equals("block.minecraft.torch"))) {
+                    throw new AssertionError("▶ should switch between the inventory items, was " + before + " and is " + after);
+                }
+
+                // a left click on the oak log in the first hotbar slot makes it the example and does not pick it up
+                double[] slot = context.computeOnClient(client -> {
+                    var screen = client.gui.screen();
+                    int left = InventoryBook.shiftedLeftPos(screen.width, 176);
+                    int top = (screen.height - 166) / 2;
+                    var window = client.getWindow();
+                    return new double[]{(left + 16) * (double) window.getScreenWidth() / window.getGuiScaledWidth(),
+                            (top + 150) * (double) window.getScreenHeight() / window.getGuiScaledHeight()};
+                });
+                context.getInput().setCursorPos(slot[0], slot[1]);
+                context.waitTick();
+                // in 26.3 the left mouse button is 1
+                context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+                context.waitTicks(2);
+                String clicked = context.computeOnClient(client -> InventoryBook.panel().exampleKey());
+                boolean carried = context.computeOnClient(client -> !client.player.containerMenu.getCarried().isEmpty());
+                if (!clicked.equals("block.minecraft.oak_log") || carried) {
+                    throw new AssertionError("Click should set the oak log as example without picking it up: " + clicked + ", carried " + carried);
+                }
 
                 if (spikeDir != null) {
                     byte[] pcm;
@@ -84,6 +114,15 @@ public class CommandBookClientGameTest implements FabricClientGameTest {
                 if (panel == null) {
                     throw new AssertionError("No panel in the creative command book");
                 }
+                // in creative ▶ walks through all items
+                String first = context.computeOnClient(client -> panel.exampleKey());
+                context.clickScreenButton("lingocraft.book.next");
+                context.clickScreenButton("lingocraft.book.next");
+                context.waitTicks(2);
+                if (context.computeOnClient(client -> panel.exampleKey()).equals(first)) {
+                    throw new AssertionError("▶ should switch the example in creative");
+                }
+                context.takeScreenshot("lingocraft-command-book-creative-next");
             }
         } catch (Exception e) {
             throw new AssertionError("Command book test failed", e);

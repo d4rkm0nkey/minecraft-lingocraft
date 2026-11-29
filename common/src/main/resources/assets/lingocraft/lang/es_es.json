@@ -42,8 +42,12 @@
   "lingocraft.book.practice_wrong": "Oído: «%s»",
   "lingocraft.book.practice_nothing": "No se oyó nada.",
   "lingocraft.book.no_model": "Descarga primero el reconocimiento de voz.",
-  "lingocraft.book.hint": "Haz clic en un objeto para cambiar el ejemplo.",
+  "lingocraft.book.hint": "Haz clic en un objeto o usa ◀ ▶ para cambiar el ejemplo.",
   "lingocraft.book.not_configured": "Elige primero tus idiomas.",
   "key.lingocraft.command_book": "Libro de comandos",
-  "lingocraft.voice.unclear": "%s – ¿querías decir %s o %s?"
+  "lingocraft.voice.unclear": "%s – ¿querías decir %s o %s?",
+  "lingocraft.book.previous": "◀",
+  "lingocraft.book.next": "▶",
+  "lingocraft.book.previous_tooltip": "Objeto de ejemplo anterior",
+  "lingocraft.book.next_tooltip": "Siguiente objeto de ejemplo"
 }

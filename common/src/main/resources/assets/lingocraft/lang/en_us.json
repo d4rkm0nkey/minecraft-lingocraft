@@ -42,8 +42,12 @@
   "lingocraft.book.practice_wrong": "Heard \"%s\"",
   "lingocraft.book.practice_nothing": "Nothing heard.",
   "lingocraft.book.no_model": "Download the speech recognition first.",
-  "lingocraft.book.hint": "Click an item for a new example.",
+  "lingocraft.book.hint": "Click an item or use ◀ ▶ for a new example.",
   "lingocraft.book.not_configured": "Choose your languages first.",
   "key.lingocraft.command_book": "Voice command book",
-  "lingocraft.voice.unclear": "%s – did you mean %s or %s?"
+  "lingocraft.voice.unclear": "%s – did you mean %s or %s?",
+  "lingocraft.book.previous": "◀",
+  "lingocraft.book.next": "▶",
+  "lingocraft.book.previous_tooltip": "Previous example item",
+  "lingocraft.book.next_tooltip": "Next example item"
 }

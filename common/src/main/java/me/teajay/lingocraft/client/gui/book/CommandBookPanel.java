@@ -19,10 +19,21 @@ import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -36,6 +47,9 @@ public final class CommandBookPanel {
     private static final int PADDING = 5;
     private static final int PRACTICE_TICKS = 60;
     private static final String COMMAND = "take";
+
+    /** All items in a fixed random order, for creative and an empty inventory. */
+    private static @Nullable List<Item> allItems;
 
     /** The example item survives reopening the inventory. */
     private static ItemStack example = new ItemStack(Items.OAK_LOG);
@@ -94,16 +108,69 @@ public final class CommandBookPanel {
 
         int buttonY = y + HEIGHT - PADDING - 20 - 20;
         exampleBottom = buttonY - 2;
-        int half = (width - 4) / 2;
+        // ◀ Listen Practice ▶
+        int arrow = 16;
+        int gap = 2;
+        int half = (width - 2 * arrow - 3 * gap) / 2;
+        add.accept(Button.builder(Component.translatable("lingocraft.book.previous"), button -> step(-1))
+                .bounds(left, buttonY, arrow, 20).tooltip(Tooltip.create(Component.translatable("lingocraft.book.previous_tooltip"))).build());
         add.accept(Button.builder(Component.translatable("lingocraft.book.listen"), button -> listen())
-                .bounds(left, buttonY, half, 20).build());
+                .bounds(left + arrow + gap, buttonY, half, 20).build());
         practiceButton = Button.builder(Component.translatable("lingocraft.book.practice"), button -> startPractice())
-                .bounds(left + half + 4, buttonY, half, 20).build();
+                .bounds(left + arrow + 2 * gap + half, buttonY, half, 20).build();
+        add.accept(Button.builder(Component.translatable("lingocraft.book.next"), button -> step(1))
+                .bounds(left + width - arrow, buttonY, arrow, 20).tooltip(Tooltip.create(Component.translatable("lingocraft.book.next_tooltip"))).build());
         add.accept(practiceButton);
         result = new MultiLineTextWidget(left, buttonY + 22, Component.translatable("lingocraft.book.hint").withStyle(ChatFormatting.DARK_GRAY), font)
                 .setMaxWidth(width).setMaxRows(2);
         add.accept(result);
         updateExample();
+    }
+
+    /**
+     * Switches the example to the next or previous item: the items in the inventory, or all items in a fixed random
+     * order in creative and when the inventory is empty.
+     */
+    public void step(int direction) {
+        List<Item> items = exampleItems();
+        if (items.isEmpty()) {
+            return;
+        }
+        int index = items.indexOf(example.getItem());
+        int next = index < 0 ? 0 : Math.floorMod(index + direction, items.size());
+        setExample(new ItemStack(items.get(next)));
+        showResult(Component.translatable("lingocraft.book.hint").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    private List<Item> exampleItems() {
+        LocalPlayer player = minecraft.player;
+        if (player != null && !player.hasInfiniteMaterials()) {
+            Set<Item> inventory = new LinkedHashSet<>();
+            for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+                ItemStack stack = player.getInventory().getItem(slot);
+                if (!stack.isEmpty()) {
+                    inventory.add(stack.getItem());
+                }
+            }
+            if (!inventory.isEmpty()) {
+                return new ArrayList<>(inventory);
+            }
+        }
+        if (allItems == null) {
+            allItems = new ArrayList<>();
+            BuiltInRegistries.ITEM.forEach(item -> {
+                if (item != Items.AIR) {
+                    allItems.add(item);
+                }
+            });
+            Collections.shuffle(allItems, new Random(7));
+        }
+        return allItems;
+    }
+
+    /** The translation key of the example item; for tests. */
+    public String exampleKey() {
+        return example.getItem().getDescriptionId();
     }
 
     /** Uses the item of a clicked inventory slot as example. */
