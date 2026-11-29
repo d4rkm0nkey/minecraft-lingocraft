@@ -61,5 +61,7 @@
   "lingocraft.command.give.grammar": "donne-moi: impératif de donner + moi",
   "lingocraft.book.click_to_listen": "Clique pour écouter",
   "lingocraft.book.previous_template": "Phrase précédente",
-  "lingocraft.book.next_template": "Phrase suivante"
+  "lingocraft.book.next_template": "Phrase suivante",
+  "lingocraft.data.downloading": "Téléchargement de la voix et des données pour %s (%s)…",
+  "lingocraft.book.no_voice": "Pas encore de voix installée. Elle se télécharge, ou télécharge-la dans les réglages de LingoCraft."
 }

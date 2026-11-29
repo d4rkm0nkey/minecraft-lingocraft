@@ -61,5 +61,7 @@
   "lingocraft.command.give.grammar": "give me: imperative of to give + me",
   "lingocraft.book.click_to_listen": "Click to listen",
   "lingocraft.book.previous_template": "Previous sentence",
-  "lingocraft.book.next_template": "Next sentence"
+  "lingocraft.book.next_template": "Next sentence",
+  "lingocraft.data.downloading": "Downloading the %s voice and speech data (%s)…",
+  "lingocraft.book.no_voice": "No voice installed yet. It is downloading, or download it in the LingoCraft settings."
 }

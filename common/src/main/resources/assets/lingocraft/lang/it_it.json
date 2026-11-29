@@ -61,5 +61,7 @@
   "lingocraft.command.give.grammar": "dammi: da', imperativo di dare, + mi",
   "lingocraft.book.click_to_listen": "Clicca per ascoltare",
   "lingocraft.book.previous_template": "Frase precedente",
-  "lingocraft.book.next_template": "Frase successiva"
+  "lingocraft.book.next_template": "Frase successiva",
+  "lingocraft.data.downloading": "Download della voce e dei dati per %s (%s)…",
+  "lingocraft.book.no_voice": "Nessuna voce ancora installata. Si sta scaricando, oppure scaricala nelle impostazioni di LingoCraft."
 }

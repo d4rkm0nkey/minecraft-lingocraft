@@ -138,7 +138,7 @@ public final class CommandBookPanel {
         int buttonY = y + HEIGHT - PADDING - 20 - 20;
         exampleBottom = buttonY - 2;
         // the example area is clickable as a whole, it changes with the item
-        add.accept(new SpeakArea(left, exampleY, width, Math.max(16, exampleBottom - exampleY), this::exampleSentence));
+        add.accept(new SpeakArea(left, exampleY, width, Math.max(16, exampleBottom - exampleY), this::exampleSentence, this::speak));
 
         // ◀ Listen Practice ▶
         int arrow = 16;
@@ -162,7 +162,7 @@ public final class CommandBookPanel {
     /** Makes a text line in the learned language clickable: it is read aloud. */
     private void speakable(Consumer<AbstractWidget> add, MultiLineTextWidget line, Supplier<String> text) {
         add.accept(line);
-        add.accept(new SpeakArea(line.getX(), line.getY(), line.getWidth(), line.getHeight(), text));
+        add.accept(new SpeakArea(line.getX(), line.getY(), line.getWidth(), line.getHeight(), text, this::speak));
     }
 
     /** Switches to the next or previous sentence template. */
@@ -258,7 +258,17 @@ public final class CommandBookPanel {
     }
 
     private void listen() {
-        Speech.say(LingoCraft.config().targetLanguage, exampleSentence());
+        speak(exampleSentence());
+    }
+
+    /** Reads a text in the learned language aloud, or says why it cannot. */
+    private void speak(String text) {
+        String language = LingoCraft.config().targetLanguage;
+        if (Speech.available(language)) {
+            Speech.say(language, text);
+        } else {
+            showResult(Component.translatable("lingocraft.book.no_voice").withStyle(ChatFormatting.RED));
+        }
     }
 
     private void startPractice() {
@@ -371,16 +381,18 @@ public final class CommandBookPanel {
     /** A clickable area over text in the learned language: lights up on hover and reads the text aloud on click. */
     private static final class SpeakArea extends AbstractWidget {
         private final Supplier<String> text;
+        private final Consumer<String> speaker;
 
-        SpeakArea(int x, int y, int width, int height, Supplier<String> text) {
+        SpeakArea(int x, int y, int width, int height, Supplier<String> text, Consumer<String> speaker) {
             super(x, y, width, height, Component.translatable("lingocraft.book.click_to_listen"));
             this.text = text;
+            this.speaker = speaker;
             setTooltip(Tooltip.create(Component.translatable("lingocraft.book.click_to_listen")));
         }
 
         @Override
         public void onClick(MouseButtonEvent event, boolean doubleClick) {
-            Speech.say(LingoCraft.config().targetLanguage, text.get());
+            speaker.accept(text.get());
         }
 
         @Override

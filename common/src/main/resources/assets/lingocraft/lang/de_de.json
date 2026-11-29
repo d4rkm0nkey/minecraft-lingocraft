@@ -61,5 +61,7 @@
   "lingocraft.command.give.grammar": "gib: Imperativ von geben; mir: Dativ",
   "lingocraft.book.click_to_listen": "Klicken zum Anhören",
   "lingocraft.book.previous_template": "Vorheriger Satz",
-  "lingocraft.book.next_template": "Nächster Satz"
+  "lingocraft.book.next_template": "Nächster Satz",
+  "lingocraft.data.downloading": "Lade Stimme und Sprachdaten für %s (%s) …",
+  "lingocraft.book.no_voice": "Noch keine Stimme installiert. Sie wird geladen, oder lade sie in den LingoCraft-Einstellungen."
 }

@@ -61,5 +61,7 @@
   "lingocraft.command.give.grammar": "dame: da, imperativo de dar, + me",
   "lingocraft.book.click_to_listen": "Haz clic para escuchar",
   "lingocraft.book.previous_template": "Frase anterior",
-  "lingocraft.book.next_template": "Frase siguiente"
+  "lingocraft.book.next_template": "Frase siguiente",
+  "lingocraft.data.downloading": "Descargando la voz y los datos para %s (%s)…",
+  "lingocraft.book.no_voice": "Aún no hay voz instalada. Se está descargando, o descárgala en los ajustes de LingoCraft."
 }

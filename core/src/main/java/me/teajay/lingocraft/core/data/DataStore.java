@@ -170,6 +170,29 @@ public final class DataStore {
         }
     }
 
+    /**
+     * Deletes downloads of earlier versions: directories starting with one of the prefixes that are not in
+     * {@code keep}, e.g. the audio packs of 0.1 after the switch to voices.
+     *
+     * @return the names of the deleted directories
+     */
+    public java.util.List<String> removeOutdated(java.util.Set<String> prefixes, java.util.Set<String> keep) throws IOException {
+        java.util.List<String> removed = new java.util.ArrayList<>();
+        if (!Files.isDirectory(root)) {
+            return removed;
+        }
+        try (Stream<Path> children = Files.list(root)) {
+            for (Path child : children.toList()) {
+                String name = child.getFileName().toString();
+                if (Files.isDirectory(child) && !keep.contains(name) && prefixes.stream().anyMatch(name::startsWith)) {
+                    deleteRecursively(child);
+                    removed.add(name);
+                }
+            }
+        }
+        return removed;
+    }
+
     @FunctionalInterface
     public interface Progress {
         void downloaded(long bytes);

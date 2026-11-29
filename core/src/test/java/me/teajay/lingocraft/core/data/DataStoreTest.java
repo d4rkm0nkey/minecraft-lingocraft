@@ -95,6 +95,22 @@ class DataStoreTest {
     }
 
     @Test
+    void removesOutdatedDownloadsOnly() throws Exception {
+        Path data = dir.resolve("data");
+        for (String name : new String[]{"lingocraft-audio-it_it-1", "lingocraft-voice-it_it-1", "lingocraft-voice-it_it-2", "vosk-model-small-it-0.22", "espeak-ng-data-2"}) {
+            Files.createDirectories(data.resolve(name).resolve("sub"));
+            Files.writeString(data.resolve(name).resolve("sub/file"), "x");
+        }
+
+        var removed = new DataStore(data).removeOutdated(java.util.Set.of("lingocraft-audio-", "lingocraft-voice-"), java.util.Set.of("lingocraft-voice-it_it-2"));
+
+        assertThat(removed).containsExactlyInAnyOrder("lingocraft-audio-it_it-1", "lingocraft-voice-it_it-1");
+        try (var left = Files.list(data)) {
+            assertThat(left.map(p -> p.getFileName().toString())).containsExactlyInAnyOrder("lingocraft-voice-it_it-2", "vosk-model-small-it-0.22", "espeak-ng-data-2");
+        }
+    }
+
+    @Test
     void reportsHttpErrors() {
         LanguageData data = new LanguageData("de_de", LanguageData.Kind.SPEECH_MODEL, "missing", url("/missing.zip"), "0".repeat(64), 1);
 
