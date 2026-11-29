@@ -35,6 +35,15 @@ fabricApi {
     }
 }
 
+// feasibility test of speech synthesis at runtime (TtsClientGameTest): sherpa-onnx 1.13 with eSpeak, from .spike/sherpa;
+// the gametest source set only exists after fabricApi.configureTests above
+dependencies {
+    def sherpa = rootProject.files('.spike/sherpa/sherpa-onnx-jvm-1.13.8.jar', '.spike/sherpa/sherpa-onnx-native-lib-linux-x64-1.13.8.jar')
+    if (sherpa.every { it.exists() }) {
+        gametestImplementation(sherpa)
+    }
+}
+
 loom {
     def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
     if (aw.exists()) {

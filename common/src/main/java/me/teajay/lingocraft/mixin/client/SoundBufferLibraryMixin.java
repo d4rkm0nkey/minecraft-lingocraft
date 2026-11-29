@@ -1,6 +1,7 @@
 package me.teajay.lingocraft.mixin.client;
 
 import com.mojang.blaze3d.audio.SoundBuffer;
+import me.teajay.lingocraft.audio.GeneratedSounds;
 import me.teajay.lingocraft.audio.NameAudio;
 import net.minecraft.client.sounds.FiniteAudioStream;
 import net.minecraft.client.sounds.JOrbisAudioStream;
@@ -33,6 +34,12 @@ public abstract class SoundBufferLibraryMixin {
 
     @Inject(method = "getCompleteBuffer", at = @At("HEAD"), cancellable = true)
     private void lingocraft$loadName(Identifier location, CallbackInfoReturnable<CompletableFuture<SoundBuffer>> cir) {
+        if (GeneratedSounds.isGenerated(location)) {
+            // generated in memory; not cached, the next play asks again
+            cir.setReturnValue(GeneratedSounds.buffer(location).map(CompletableFuture::completedFuture)
+                    .orElseGet(() -> CompletableFuture.failedFuture(new IOException("Unknown generated sound " + location))));
+            return;
+        }
         if (!NameAudio.isNameSound(location)) {
             return;
         }

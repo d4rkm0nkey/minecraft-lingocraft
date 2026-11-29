@@ -82,11 +82,16 @@ public final class ItemNameSpeaker {
 
     /** Plays a name now and stops the one that is playing. */
     public static void play(String language, String key) {
+        playSound(NameAudio.soundId(language, key));
+    }
+
+    /** Plays any sound of this mod, e.g. a {@link GeneratedSounds generated} one, and stops the one that is playing. */
+    public static void playSound(Identifier id) {
         SoundManager sounds = Minecraft.getInstance().getSoundManager();
         if (current != null) {
             sounds.stop(current);
         }
-        current = new NameSound(NameAudio.soundId(language, key));
+        current = new NameSound(id);
         sounds.play(current);
     }
 
