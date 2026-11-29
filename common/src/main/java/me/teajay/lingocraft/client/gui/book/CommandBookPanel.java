@@ -8,6 +8,7 @@ import me.teajay.lingocraft.core.config.LingoConfig;
 import me.teajay.lingocraft.lang.LingoLanguages;
 import me.teajay.lingocraft.voice.Recorder;
 import me.teajay.lingocraft.voice.VoiceCommands;
+import me.teajay.lingocraft.voice.VoiceLog;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -172,14 +173,19 @@ public final class CommandBookPanel {
     /** Compares a recording with the example sentence. Public for the game tests. */
     public void check(byte[] pcm) {
         String expected = sentence(LingoCraft.config().targetLanguage);
+        String expectedKey = example.getItem().getDescriptionId();
         VoiceCommands.recognize(minecraft, pcm).whenComplete((heard, error) -> {
             if (practiceButton != null) {
                 practiceButton.active = true;
             }
+            boolean correct = heard != null && me.teajay.lingocraft.core.command.TextNormalizer.letters(heard)
+                    .equals(me.teajay.lingocraft.core.command.TextNormalizer.letters(expected));
+            if (error == null && heard != null) {
+                VoiceLog.practice(LingoCraft.config().targetLanguage, pcm, heard, expectedKey, correct);
+            }
             if (error != null || heard == null || heard.isBlank()) {
                 showResult(Component.translatable("lingocraft.book.practice_nothing").withStyle(ChatFormatting.GRAY));
-            } else if (me.teajay.lingocraft.core.command.TextNormalizer.letters(heard)
-                    .equals(me.teajay.lingocraft.core.command.TextNormalizer.letters(expected))) {
+            } else if (correct) {
                 showResult(Component.translatable("lingocraft.book.practice_ok", heard).withStyle(ChatFormatting.GREEN));
             } else {
                 showResult(Component.translatable("lingocraft.book.practice_wrong", heard).withStyle(ChatFormatting.RED));

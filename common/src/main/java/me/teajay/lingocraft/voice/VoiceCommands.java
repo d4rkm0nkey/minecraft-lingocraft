@@ -113,7 +113,7 @@ public final class VoiceCommands {
         return CompletableFuture.supplyAsync(() -> recognize(language, model.get(), pcm), RECOGNITION)
                 .thenAcceptAsync(heard -> {
                     busy = false;
-                    run(client, language, heard);
+                    run(client, language, heard, pcm);
                 }, client)
                 .exceptionally(e -> {
                     busy = false;
@@ -139,7 +139,7 @@ public final class VoiceCommands {
         }
     }
 
-    private static void run(Minecraft client, String language, String heard) {
+    private static void run(Minecraft client, String language, String heard, byte[] pcm) {
         LocalPlayer player = client.player;
         Optional<CommandLanguage> commands = CommandLanguage.of(LingoConfig.shortCode(language));
         if (player == null || commands.isEmpty()) {
@@ -150,11 +150,12 @@ public final class VoiceCommands {
             return;
         }
         CommandMatcher matcher = new CommandMatcher(commands.get());
-        CommandMatcher.Result<Candidate> result = matcher.match(heard, inventoryCandidates(player));
+        Map<Candidate, String> inventory = inventoryCandidates(player);
+        CommandMatcher.Result<Candidate> result = matcher.match(heard, inventory);
         if (result instanceof CommandMatcher.Result.NotUnderstood<Candidate> && player.hasInfiniteMaterials()) {
             result = matcher.match(heard, allItems());
         }
-        VoiceLog.write(language, player.hasInfiniteMaterials(), heard, result);
+        VoiceLog.command(language, player.hasInfiniteMaterials(), pcm, heard, result, inventory.keySet());
         switch (result) {
             case CommandMatcher.Result.Match<Candidate> match -> take(client, commands.get(), heard, match);
             case CommandMatcher.Result.Unclear<Candidate> unclear -> feedback(client,

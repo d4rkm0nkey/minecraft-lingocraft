@@ -31,7 +31,7 @@ LingoCraft downloads data, never code, into `.minecraft/lingocraft/data/`:
 
 Every download is checked against a SHA-256 checksum. Speech recognition runs offline on your computer; nothing you say leaves it. The microphone is only on while you hold the push-to-talk key or practise in the book.
 
-To help improve the recognition, you can set `"logVoiceCommands": true` in `config/lingocraft.json`. LingoCraft then writes what it heard and which item it chose to `.minecraft/lingocraft/voice-log.tsv` – on your computer only.
+To help improve the recognition, you can set `"logVoiceCommands": true` in `config/lingocraft.json`. LingoCraft then keeps every voice command and every *Practice* recording as WAV file in `.minecraft/lingocraft/voice-log/`, plus what it heard and which item it chose in `.minecraft/lingocraft/voice-log.tsv` – on your computer only. Turn it off again and delete the folder when you are done.
 
 ## Development
 

@@ -44,7 +44,9 @@ public class VoiceCommandClientGameTest implements FabricClientGameTest {
                 Files.createSymbolicLink(installed, dir.resolve("models").resolve(model.id()).toAbsolutePath());
             }
             context.runOnClient(client -> {
-                LingoCraft.setConfig(new LingoConfig("de_de", "es_es"));
+                LingoConfig config = new LingoConfig("de_de", "es_es");
+                config.logVoiceCommands = true;
+                LingoCraft.setConfig(config);
                 LingoLanguages.onLanguageReload(client.getResourceManager());
             });
 
@@ -83,6 +85,7 @@ public class VoiceCommandClientGameTest implements FabricClientGameTest {
                     throw new AssertionError("The oak log was replaced; creative take must use a free hotbar slot");
                 }
                 context.takeScreenshot("lingocraft-voice-command");
+                assertVoiceLog(context);
 
                 // "toma una piedra": one stone in creative, not a stack
                 say(context, dir.resolve("tts2/es-25.wav"));
@@ -101,6 +104,21 @@ public class VoiceCommandClientGameTest implements FabricClientGameTest {
                 }
             } catch (java.io.IOException ignored) {
             }
+        }
+    }
+
+    /** The log has a line with recording, heard text and inventory for every command, and the recordings exist. */
+    private static void assertVoiceLog(ClientGameTestContext context) throws java.io.IOException {
+        Path dir = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("lingocraft");
+        java.util.List<String> lines = Files.readAllLines(dir.resolve("voice-log.tsv"));
+        java.util.List<String> commands = lines.stream().filter(line -> line.contains("\tcommand\tes_es\t")).toList();
+        if (commands.size() < 4) {
+            throw new AssertionError("Expected the voice commands in the log, got " + lines);
+        }
+        String last = commands.getLast();
+        String wav = last.split("\t")[4];
+        if (Files.size(dir.resolve(wav)) < 1000 || !last.contains("block.minecraft.oak_log")) {
+            throw new AssertionError("Recording missing or inventory not logged: " + last);
         }
     }
 
